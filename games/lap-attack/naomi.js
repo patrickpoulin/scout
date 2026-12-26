@@ -53,6 +53,16 @@ function blanket(c) {
   stroke(c, 3, COAT.ink, edge);
 }
 
+// Sewn along the bottom of the blanket, below where Scout curls up, so it is never covered.
+function nameTag(c) {
+  shape(c, '#ff3f7f', () => c.roundRect(-42, -21, 84, 22, 7), 2.6);
+  c.font = "400 17px 'Bowlby One', 'Arial Black', Impact, sans-serif";
+  c.textAlign = 'center';
+  c.textBaseline = 'alphabetic';
+  c.fillStyle = '#fff';
+  c.fillText('Naomi', 0, -4, 76);
+}
+
 // mood: wait, joy or oh. pat makes a hand tap the blanket.
 export function drawNaomi(c, { t = 0, mood = 'wait', pat = true } = {}) {
   c.save();
@@ -157,5 +167,6 @@ export function drawNaomi(c, { t = 0, mood = 'wait', pat = true } = {}) {
     shape(c, SKIN, () => c.ellipse(s * 26, y, 6, 5, 0, 0, TAU), 2.4);
   }
   for (const s of [-1, 1]) shape(c, CHAIR, () => c.roundRect(s < 0 ? -61 : 43, -50, 18, 50, [9, 9, 4, 4]));
+  nameTag(c);
   c.restore();
 }
