@@ -8,6 +8,7 @@ Small phone games starring Scout the cat. Plain HTML, CSS and JavaScript with no
 - `games/scout-shreds/`: the snowboarding game (`sim.js` rules and course, `goals.js` goals and scarves, `render.js` drawing, `main.js` screens and input)
 - `games/scout-jams/`: the basketball pinball game, off the landing page but still playable at its own address (`table.js` layout, `sim.js` physics and rules, `trivia.js` questions, `render.js` drawing, `dmd.js` scoreboard, `sfx.js` sounds, `main.js` screens and input)
 - `games/splat-cat/`: the paint pinball game (`tables.js` the twelve tables, `sim.js` physics and rules, `paint.js` splats, `render.js` drawing, `sfx.js` sounds, `main.js` screens and input)
+- `games/meow-amba/`: the hoop-to-hoop shooting game (`sim.js` physics, rules and hoop placing, `render.js` drawing, `poster.js` title picture, `sfx.js` sounds, `main.js` screens and input)
 - `shared/`: cartoon Scout, scenery, sounds, saved scores and fonts for every game to reuse
 
 ## Run it
@@ -41,5 +42,11 @@ Flipper speed, ball save and every timer are in `TUNE` at the top of `games/scou
 Splat Cat plays in the style of the pinball game INKS: burst every pad of paint on a small table to finish it, and keep the painting. Balls are unlimited, but each one lost costs one of three fish, and after three the ball rolls in mud. All tables, art, names and sounds are our own.
 
 Gravity, bounce, flipper speed and drying time are in `TUNE` at the top of `games/splat-cat/sim.js`. To add a table, add an entry to `TABLES` in `tables.js`; the comments there explain the pieces. Wrap heights in `Y()` so the table stretches to fit the phone. The gallery has room for twelve, so change its grid in `game.css` if you add more.
+
+## Tune Meow-amba Mentality
+
+Pull back the net and let go to send Scout up to the next hoop. A basket is 1 point, with 1 more for a clean shot and 1 more off a wall. Three clean shots in a row start Mamba Mode: double points, a longer aiming line and one forgiven miss, until a shot touches the rim. Otherwise a miss ends the run. The art, hoops, setting and sounds are our own.
+
+Shot power, bounce and the height at which tilted hoops, sliding hoops and awnings appear are in `TUNE` at the top of `games/meow-amba/sim.js`.
 
 Fonts are Bowlby One and Figtree, used under the SIL Open Font License (see `shared/fonts/`).

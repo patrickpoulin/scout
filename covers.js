@@ -1,6 +1,7 @@
 // The picture on each game's cover. Each one draws into a w by h box at time t, leaving the top for the title.
 import { COAT, drawHead, drawPaw, drawRider } from './shared/scout.js';
 import { drawSplat, makeSplat } from './games/splat-cat/paint.js';
+import { drawPoster } from './games/meow-amba/poster.js';
 import { drawBackdrop, TIMES } from './shared/scenery.js';
 
 function shreds(ctx, w, h, t) {
@@ -101,6 +102,18 @@ function meow(ctx, w, h, t) {
   for (const side of [-1, 1]) drawPaw(ctx, { side, x: side * 104, y: 26, angle: 0.05 - Math.max(0, Math.sin(t * 2.8 + side)) * 0.3 }, 56);
 }
 
+function hoops(ctx, w, h, t) {
+  const wall = ctx.createLinearGradient(0, 0, 0, h);
+  wall.addColorStop(0, '#24586b');
+  wall.addColorStop(1, '#17394b');
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, 0, w, h);
+  // Leave the top for the title, which takes a bigger share of a wide cover.
+  const top = h * (w > h ? 0.4 : 0.3);
+  ctx.translate(0, top);
+  drawPoster(ctx, w, h - top, t);
+}
+
 function plain(ctx, w, h, t, game) {
   ctx.fillStyle = game.color;
   ctx.fillRect(0, 0, w, h);
@@ -110,7 +123,7 @@ function plain(ctx, w, h, t, game) {
   drawHead(ctx, { look: Math.sin(t) });
 }
 
-const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams, meow };
+const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams, meow, 'meow-amba': hoops };
 
 export function drawCover(ctx, w, h, t, game) {
   ctx.save();

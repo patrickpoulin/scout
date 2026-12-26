@@ -22,6 +22,9 @@ h1 { font-size: clamp(32px, 10vw, 50px); text-align: center; }
 #covers a::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 9px; background: linear-gradient(90deg, rgb(0 0 0 / .32), rgb(0 0 0 / .05) 60%, rgb(0 0 0 / .3) 78%, transparent); }
 #covers h2 { position: absolute; inset: min(10px, 3cqh) 2px auto; font-size: max(16px, min(16.5cqw, 10.5cqh)); line-height: .98; text-align: center; text-shadow: var(--outline); }
 #covers h2 span { display: block; }
+/* Long words get smaller type and never break at a hyphen. */
+#covers h2.long { font-size: max(14px, min(12.6cqw, 10.5cqh)); }
+#covers h2.long span { white-space: nowrap; }
 #covers .play {
   position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 6px;
   min-height: 44px; padding: 6px 10px; background: var(--sun); color: var(--ink); border-top: 4px solid #1d0e08; font-size: clamp(12px, 3.6vw, 15px); line-height: 1.15; font-weight: 800;
@@ -31,6 +34,8 @@ h1 { font-size: clamp(32px, 10vw, 50px); text-align: center; }
 @container (min-aspect-ratio: 1 / 1) {
   #covers h2 { font-size: max(16px, min(11.5cqw, 17cqh)); }
   #covers h2 span { display: inline; }
+  #covers h2.long { font-size: max(16px, min(11cqw, 17cqh)); }
+  #covers h2.long span { display: block; }
 }
 
 /* The shelf each cover stands on. */

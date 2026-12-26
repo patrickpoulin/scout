@@ -32,6 +32,7 @@ const covers = GAMES.map((game) => {
   const canvas = make('canvas', '', a);
   const title = make('h2', '', a);
   game.title.split(' ').forEach((word) => make('span', `${word} `, title));
+  title.classList.toggle('long', game.title.split(' ').some((word) => word.length > 8));
   const bar = make('div', '', a, 'play');
   make('b', 'Play', bar);
   const best = make('span', '', bar);
