@@ -33,3 +33,11 @@ export function finishRun(game, score, eaten) {
 export function setMuted(on) {
   write({ ...read(), muted: on });
 }
+
+// Anything else a game wants to keep, such as goals or unlocks.
+export const progress = (game) => read().progress?.[game];
+
+export function setProgress(game, data) {
+  const d = read();
+  write({ ...d, progress: { ...d.progress, [game]: data } });
+}

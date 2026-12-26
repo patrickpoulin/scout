@@ -2,17 +2,26 @@
 // Distances are world units (Scout is about 95 tall). y grows downwards.
 
 export const TUNE = {
-  gravity: 1650,
-  jump: 690,
-  startSpeed: 300,
-  topSpeed: 470,
-  rampDistance: 26000, // distance over which speed climbs from start to top
-  flipSpeed: 9.6, // radians per second while holding
+  gravity: 1280,
+  jump: 630,
+  startSpeed: 330,
+  topSpeed: 520,
+  rampDistance: 32000, // distance over which cruising speed climbs from start to top
+  hillPull: 620, // how strongly slopes speed Scout up or slow Scout down
+  settle: 0.55, // how quickly speed drifts back to cruising, per second
+  slowest: 0.84, // speed limits, as a share of cruising speed
+  fastest: 1.6,
+  flipBoost: 85, // speed gained per flip landed
+  flipSpeed: 8.8, // radians per second while holding
   holdDelay: 0.17, // a tap shorter than this never starts a flip
   coyote: 0.09, // still allowed to leap this long after leaving an edge
   buffer: 0.13, // a tap this long before landing still counts
   crashTilt: 1.15, // radians away from the slope that count as a wipeout
   zoomTime: 4.5,
+  flowTime: 7, // seconds for a full scarf to shrink away
+  chaseEvery: 15000, // distance between vacuum chases
+  chaseTime: 15, // seconds until the vacuum runs out of cord
+  chaseGap: 560, // head start
   unitsPerMetre: 30,
 };
 
@@ -42,6 +51,15 @@ export function createRun(seed = Date.now()) {
     chain: 0, // tricks since Scout last touched snow
     chainPoints: 0,
     grind: 0,
+    grindMetres: 0,
+    flow: 0, // 0..1, how long the scarf is
+    yarn: 0,
+    leaps: 0, // crevasses cleared
+    smashed: 0,
+    escapes: 0,
+    bestChain: 0,
+    bestFlip: 0,
+    perfect: 0,
     metres: 0,
     dead: null,
     events: [],
@@ -50,7 +68,13 @@ export function createRun(seed = Date.now()) {
     rails: [],
     things: [], // obstacles
     pickups: [],
-    cursor: 900,
+    balls: [], // runaway yarn
+    drops: [], // cliffs still near the camera
+    sunk: 0, // height lost to cliffs further back
+    vacuum: null,
+    nextChase: TUNE.chaseEvery * 0.6,
+    nextYarn: 2600,
+    cursor: 1000,
     placed: 0,
     lastKind: '',
   };
@@ -69,13 +93,19 @@ function rand(run) {
   return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
 }
 
-export function baseY(x) {
-  return 0.4 * x + 62 * Math.sin(x / 430) + 20 * Math.sin(x / 141 + 1);
+const DROP_RUN = 46; // a cliff falls over this width
+
+export function baseY(run, x) {
+  let y = 0.36 * x + 118 * Math.sin(x / 560) + 24 * Math.sin(x / 173 + 1) + run.sunk;
+  for (const d of run.drops) {
+    if (x > d.x) y += d.h * Math.min(1, (x - d.x) / DROP_RUN);
+  }
+  return y;
 }
 
 // Snow height including kickers, ignoring gaps.
 export function snowY(run, x) {
-  let y = baseY(x);
+  let y = baseY(run, x);
   for (const k of run.kickers) {
     if (x > k.x0 && x <= k.x1) y -= k.h * ((x - k.x0) / (k.x1 - k.x0)) ** 2;
   }
@@ -95,19 +125,40 @@ export function speedAt(x) {
   return TUNE.startSpeed + (TUNE.topSpeed - TUNE.startSpeed) * k;
 }
 
-function railY(r, x) {
-  return r.y0 + ((r.y1 - r.y0) * (x - r.x0)) / (r.x1 - r.x0);
+// Ribbons sag a little between their poles; books are straight.
+export function railY(r, x) {
+  const u = (x - r.x0) / (r.x1 - r.x0);
+  return r.y0 + (r.y1 - r.y0) * u + r.sag * 4 * u * (1 - u);
+}
+
+function railSlope(r, x) {
+  const u = (x - r.x0) / (r.x1 - r.x0);
+  return (r.y1 - r.y0 + r.sag * 4 * (1 - 2 * u)) / (r.x1 - r.x0);
 }
 
 // --- Course building -------------------------------------------------------
 
 function obstacle(run, x, kind) {
   const [w, h] = SIZE[kind];
-  run.things.push({ x, y: baseY(x), w, h, kind, hit: false });
+  run.things.push({ x, y: baseY(run, x), w, h, kind, hit: false });
+}
+
+function rail(run, x0, x1, up, kind, sag) {
+  const r = { x0, x1, y0: baseY(run, x0) - up, y1: baseY(run, x1) - up, sag, kind, hue: Math.floor(rand(run) * 5) };
+  run.rails.push(r);
+  // Lift the whole rail if a hill would otherwise poke through it.
+  let low = 0;
+  for (let x = x0; x <= x1; x += 20) low = Math.max(low, railY(r, x) + 62 - baseY(run, x));
+  r.y0 -= low;
+  r.y1 -= low;
+  for (let x = x0 + 60; x < x1 - 30; x += 62) {
+    run.pickups.push({ x, y: railY(r, x) - 40, kind: 'fish', taken: false });
+  }
+  return r;
 }
 
 function treat(run, x, up, kind = 'fish') {
-  run.pickups.push({ x, y: baseY(x) - up, kind, taken: false });
+  run.pickups.push({ x, y: baseY(run, x) - up, kind, taken: false });
 }
 
 function arc(run, mid, span, top, n) {
@@ -137,7 +188,7 @@ const PATTERNS = {
   },
   gap(run, x, v) {
     const w = v * (0.42 + rand(run) * 0.16);
-    run.gaps.push({ x0: x, x1: x + w });
+    run.gaps.push({ x0: x, x1: x + w, cleared: false });
     arc(run, x + w / 2, w, 150, 5);
     return x + w + 40;
   },
@@ -149,21 +200,35 @@ const PATTERNS = {
   canyon(run, x, v) {
     const w = v * (0.62 + rand(run) * 0.16);
     run.kickers.push({ x0: x, x1: x + 150, h: 48 });
-    run.gaps.push({ x0: x + 150, x1: x + 150 + w });
+    run.gaps.push({ x0: x + 150, x1: x + 150 + w, cleared: false, big: true });
     arc(run, x + 150 + w / 2, w, 200, 6);
     return x + 150 + w + v * 0.35;
   },
   books(run, x, v) {
-    const len = v * (1.1 + rand(run) * 0.6);
-    const x1 = x + len;
-    run.rails.push({ x0: x, x1, y0: baseY(x) - 82, y1: baseY(x1) - 82, hue: Math.floor(rand(run) * 5) });
-    obstacle(run, x + len * 0.42, anyObstacle(run));
-    const r = run.rails[run.rails.length - 1];
-    for (let i = 1; i < 6; i++) {
-      const tx = x + (len * i) / 6;
-      run.pickups.push({ x: tx, y: railY(r, tx) - 38, kind: 'fish', taken: false });
-    }
+    const x1 = x + v * (1.2 + rand(run) * 0.6);
+    rail(run, x, x1, 84, 'books', 0);
+    obstacle(run, x + (x1 - x) * 0.45, anyObstacle(run));
     return x1 + v * 0.3;
+  },
+  // A long line of ribbon flags. Sometimes it crosses a crevasse.
+  ribbon(run, x, v) {
+    const x1 = x + v * (2 + rand(run) * 1.1);
+    if (rand(run) < 0.45) {
+      const g = x + (x1 - x) * 0.5;
+      run.gaps.push({ x0: g, x1: g + v * 0.5, cleared: false });
+    } else obstacle(run, x + (x1 - x) * 0.55, anyObstacle(run));
+    rail(run, x, x1, 88, 'ribbon', 16);
+    return x1 + v * 0.35;
+  },
+  // A cliff: long air, room for a double.
+  drop(run, x, v) {
+    const h = 190 + rand(run) * 130;
+    run.drops.push({ x, h });
+    for (let i = 0; i < 6; i++) {
+      const u = (i + 1) / 7;
+      run.pickups.push({ x: x + v * 0.75 * u, y: baseY(run, x) - 60 + h * 0.9 * u * u, kind: 'fish', taken: false });
+    }
+    return x + v * 1.5;
   },
   flower(run, x) {
     treat(run, x + 40, 95, 'flower');
@@ -172,7 +237,7 @@ const PATTERNS = {
 };
 
 // The first few patterns teach the controls in order.
-const LESSONS = ['single', 'treats', 'kicker', 'single', 'gap', 'books', 'flower', 'single'];
+const LESSONS = ['single', 'treats', 'kicker', 'single', 'ribbon', 'gap', 'drop', 'books', 'flower'];
 
 function choose(run) {
   const n = run.placed;
@@ -184,7 +249,9 @@ function choose(run) {
     ['single', 2],
     ['gap', 1.6],
     ['kicker', 1.3],
-    ['books', 1.5],
+    ['books', 1],
+    ['ribbon', 1.5],
+    ['drop', 1.2],
     ['double', hard * 2.4],
     ['canyon', 0.3 + hard * 1.8],
   ].filter(([k]) => k !== run.lastKind);
@@ -194,16 +261,18 @@ function choose(run) {
 }
 
 export function build(run) {
-  while (run.cursor < run.x + 3200) {
+  while (run.cursor < run.x + 4200) {
     const kind = choose(run);
     const v = speedAt(run.cursor);
     const end = PATTERNS[kind](run, run.cursor, v);
     const hard = Math.min(1, run.cursor / TUNE.rampDistance);
-    run.cursor = end + v * (1.35 - hard * 0.35 + rand(run) * 0.4);
+    run.cursor = end + v * (1.45 - hard * 0.35 + rand(run) * 0.5);
     run.lastKind = kind;
     run.placed++;
   }
-  const old = run.x - 900;
+  const old = run.x - 1200;
+  for (const d of run.drops) if (d.x + DROP_RUN < old) run.sunk += d.h;
+  run.drops = run.drops.filter((d) => d.x + DROP_RUN >= old);
   for (const key of ['gaps', 'kickers', 'rails']) run[key] = run[key].filter((o) => o.x1 > old);
   for (const key of ['things', 'pickups']) run[key] = run[key].filter((o) => o.x > old);
 }
@@ -246,6 +315,7 @@ function takeOff(run, vy) {
 }
 
 function endChain(run) {
+  run.bestChain = Math.max(run.bestChain, run.chain);
   if (run.chain > 1) {
     const bonus = run.chainPoints * (run.chain - 1);
     run.score += bonus;
@@ -259,6 +329,7 @@ function trick(run, name, points) {
   run.chain++;
   run.chainPoints += points;
   run.score += points;
+  run.flow = Math.min(1, run.flow + 0.2 + 0.1 * run.chain);
   say(run, 'trick', { name, points });
 }
 
@@ -279,13 +350,18 @@ function land(run, y, slope, on, rail) {
     run.flips += flips;
     const names = ['', 'Backflip', 'Double backflip', 'Triple backflip'];
     trick(run, names[flips] || `${flips}x backflip`, 50 * flips * flips);
+    run.bestFlip = Math.max(run.bestFlip, flips);
+    run.speed += TUNE.flipBoost * flips;
     if (off < 0.16) {
+      run.perfect++;
+      run.speed += TUNE.flipBoost * 0.4;
       run.score += 25;
       say(run, 'trick', { name: 'Purrfect landing', points: 25 });
     }
   }
   run.ground = on;
   run.rail = rail;
+  run.speed = Math.min(run.speed, speedAt(run.x) * TUNE.fastest);
   run.vy = slope * run.speed;
   run.angle = target;
   run.turn = 0;
@@ -303,8 +379,14 @@ export function step(run, dt) {
   const wasZoom = run.zoom > 0;
   run.zoom = Math.max(0, run.zoom - dt);
   if (wasZoom && !run.zoom) say(run, 'zoomEnd');
-  const want = speedAt(run.x) * (run.zoom ? 1.3 : 1);
-  run.speed += (want - run.speed) * Math.min(1, dt * 3);
+  run.flow = Math.max(0, run.flow - dt / TUNE.flowTime);
+  // Momentum: slopes speed Scout up or down, then speed drifts back to cruising.
+  // A long scarf and the zoomies both raise the cruising speed.
+  const cruise = speedAt(run.x);
+  const want = cruise * (1 + 0.14 * run.flow + (run.zoom ? 0.32 : 0));
+  if (run.ground) run.speed += (Math.tan(run.angle) - 0.36) * TUNE.hillPull * dt;
+  run.speed += (want - run.speed) * Math.min(1, dt * (run.zoom ? 2.5 : TUNE.settle));
+  run.speed = Math.max(cruise * TUNE.slowest, Math.min(cruise * TUNE.fastest, run.speed));
 
   const prevX = run.x;
   const prevY = run.y;
@@ -327,14 +409,16 @@ export function step(run, dt) {
     }
   } else if (run.ground === 'rail') {
     const r = run.rail;
-    const slope = (r.y1 - r.y0) / (r.x1 - r.x0);
+    const slope = railSlope(r, Math.min(run.x, r.x1));
     if (run.grind === 0) run.chain++;
+    run.flow = Math.min(1, run.flow + dt * 0.35);
+    run.grindMetres += (run.speed * dt) / TUNE.unitsPerMetre;
     run.grind += dt;
     if (run.buffered || run.x > r.x1) {
       const points = Math.round(run.grind * 60);
       run.score += points;
       run.chainPoints += points;
-      if (points >= 10) say(run, 'trick', { name: 'Book grind', points });
+      if (points >= 10) say(run, 'trick', { name: r.kind === 'books' ? 'Book grind' : 'Ribbon grind', points });
       if (run.buffered) leap(run, slope);
       else takeOff(run, slope * run.speed);
       run.y += run.vy * dt;
@@ -363,23 +447,30 @@ export function step(run, dt) {
       const now = railY(r, run.x);
       const before = railY(r, prevX);
       if (prevY <= before + 4 && run.y >= now) {
-        land(run, now, (r.y1 - r.y0) / (r.x1 - r.x0), 'rail', r);
+        land(run, now, railSlope(r, run.x), 'rail', r);
         break;
       }
     }
-    if (!run.ground && !run.dead && !gap && run.y >= snow) {
+    const face = slopeAt(run, run.x) > 1.5; // the sheer face of a cliff is not for landing on
+    if (!run.ground && !run.dead && !gap && !face && run.y >= snow) {
       if (run.y - snow > 46) die(run, 'cliff');
       else land(run, snow, slopeAt(run, run.x), 'snow', null);
     }
-    if (!run.dead && gap && run.y > baseY(run.x) + 330) die(run, 'gap');
+    if (!run.dead && gap && run.y > baseY(run, run.x) + 420) die(run, 'gap');
   }
   if (run.dead) return;
 
+  for (const g of run.gaps) {
+    if (g.cleared || run.x < g.x1) continue;
+    g.cleared = true;
+    run.leaps++;
+  }
   for (const o of run.things) {
     if (o.hit || Math.abs(o.x - run.x) > o.w / 2 + 12 || run.y < o.y - o.h + 8) continue;
     o.hit = true;
     if (run.zoom) {
       run.score += 20;
+      run.smashed++;
       say(run, 'smash', { x: o.x, y: o.y, kind: o.kind });
     } else {
       say(run, 'bonk', { x: o.x, y: o.y, kind: o.kind });
@@ -401,8 +492,75 @@ export function step(run, dt) {
     }
   }
 
+  yarnStep(run, dt);
+  if (vacuumStep(run, dt)) return;
+
   const m = Math.floor(run.x / TUNE.unitsPerMetre);
   run.score += m - run.metres;
   run.metres = m;
   build(run);
+}
+
+// Runaway balls of yarn bounce downhill. Scout is faster, so catching one means staying low.
+function yarnStep(run, dt) {
+  if (run.x > run.nextYarn) {
+    run.balls.push({ x: run.x + 900, vx: speedAt(run.x) * 0.62, hop: 0, hue: Math.floor(rand(run) * 3), caught: false });
+    run.nextYarn = run.x + 3600 + rand(run) * 3600;
+  }
+  for (const b of run.balls) {
+    b.x += b.vx * dt;
+    // Hop over whatever is in the way.
+    const block = run.things.some((o) => o.x > b.x - 60 && o.x < b.x + 90) || run.gaps.some((g) => b.x > g.x0 - 60 && b.x < g.x1 + 20);
+    b.hop += ((block ? 105 : 0) - b.hop) * Math.min(1, dt * 7);
+    b.y = baseY(run, b.x) - b.hop - Math.abs(Math.sin(b.x / 46)) * 13;
+    if (Math.abs(b.x - run.x) < 48 && Math.abs(b.y - run.y) < 95) {
+      b.caught = true;
+      run.yarn++;
+      run.score += 60;
+      run.flow = Math.min(1, run.flow + 0.25);
+      say(run, 'yarn', { x: b.x, y: b.y, hue: b.hue });
+    }
+  }
+  run.balls = run.balls.filter((b) => !b.caught && b.x > run.x - 500);
+}
+
+// The vacuum wakes up now and then and gives chase until its cord runs out or it meets a crevasse too big to cross.
+function vacuumStep(run, dt) {
+  if (!run.vacuum && run.x > run.nextChase) {
+    run.vacuum = { x: run.x - TUNE.chaseGap, y: 0, t: 0, state: 'chase', fall: 0 };
+    say(run, 'chase');
+  }
+  const v = run.vacuum;
+  if (!v) return false;
+  v.t += dt;
+  if (v.state === 'chase') {
+    v.x += (speedAt(run.x) + 26) * dt;
+    v.x = Math.max(v.x, run.x - TUNE.chaseGap * 1.5);
+    const g = run.gaps.find((q) => v.x > q.x0 && v.x < q.x1);
+    v.y = baseY(run, v.x);
+    if (g?.big && v.x > (g.x0 + g.x1) / 2) escape(run, 'fell');
+    else if (v.t > TUNE.chaseTime) escape(run, 'cord');
+    else if (v.x > run.x - 62 && Math.abs(run.y - v.y) < 95) {
+      die(run, 'vacuum');
+      return true;
+    }
+  } else {
+    if (v.state === 'fell') {
+      v.fall += TUNE.gravity * dt;
+      v.y += v.fall * dt;
+    }
+    if (v.t > 4) {
+      run.vacuum = null;
+      run.nextChase = run.x + TUNE.chaseEvery;
+    }
+  }
+  return false;
+}
+
+function escape(run, how) {
+  run.vacuum.state = how;
+  run.vacuum.t = 0;
+  run.escapes++;
+  run.score += 150;
+  say(run, 'escape', { how });
 }

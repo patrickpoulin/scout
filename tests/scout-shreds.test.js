@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRun, step, press, release, TUNE } from '../games/scout-shreds/sim.js';
+import { createRun, step, press, release, snowY, TUNE } from '../games/scout-shreds/sim.js';
 
 const DT = 1 / 60;
 
@@ -45,7 +45,7 @@ test('never tapping ends the run at the first obstacle', () => {
   const run = createRun(7);
   for (let i = 0; i < 60 * 20 && !run.dead; i++) step(run, DT);
   assert.ok(run.dead);
-  assert.ok(run.x < 1200);
+  assert.ok(run.x < 1300);
 });
 
 test('the same seed builds the same course', () => {
@@ -83,7 +83,50 @@ test('zoomies smash obstacles instead of crashing', () => {
   const run = createRun(5);
   run.zoom = 10;
   run.gaps = [];
-  while (run.x < 1200 && !run.dead) step(run, DT);
+  while (run.x < 1400 && !run.dead) step(run, DT);
   assert.equal(run.dead, null);
   assert.ok(run.events.some((e) => e.type === 'smash'));
+});
+
+test('downhill builds speed and uphill loses it', () => {
+  const at = (from, to) => {
+    const run = createRun(1);
+    Object.assign(run, { things: [], gaps: [], kickers: [], rails: [], drops: [], cursor: 1e9, x: from });
+    run.y = snowY(run, from);
+    const v = run.speed;
+    while (run.x < to) step(run, DT);
+    return run.speed - v;
+  };
+  assert.ok(at(3300, 3700) > 20, 'steep stretch');
+  assert.ok(at(1500, 2000) < 0, 'flat stretch');
+});
+
+test('landing a flip makes Scout faster and grows the scarf', () => {
+  const run = createRun(3);
+  run.things = [];
+  press(run);
+  let before = 0;
+  for (let i = 0; i < 120 && !run.flips; i++) {
+    if (Math.abs(run.turn) > 5.2) release(run);
+    before = run.speed;
+    step(run, DT);
+  }
+  assert.ok(run.speed > before + TUNE.flipBoost * 0.8);
+  assert.ok(run.flow > 0.2);
+});
+
+test('the vacuum gives up if Scout keeps moving, and catches a stalled Scout', () => {
+  const chase = (speed) => {
+    const run = createRun(9);
+    Object.assign(run, { cursor: 1e9, x: TUNE.chaseEvery * 0.6 });
+    for (let i = 0; i < 60 * 25 && !run.dead && !run.escapes; i++) {
+      Object.assign(run, { things: [], gaps: [], kickers: [], rails: [], drops: [] });
+      if (speed) run.x -= run.speed * speed * DT;
+      run.y = snowY(run, run.x);
+      step(run, DT);
+    }
+    return run;
+  };
+  assert.equal(chase(0).escapes, 1);
+  assert.equal(chase(0.3).dead, 'vacuum');
 });
