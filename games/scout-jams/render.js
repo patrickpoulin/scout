@@ -1,5 +1,5 @@
 // Draws the Scout Jams table. The court is painted once per size and theme, then moving parts go on top.
-import { COAT, drawHead } from '../../shared/scout.js';
+import { COAT, drawHead, drawPaw } from '../../shared/scout.js';
 import { BALL, FLIP, MID, SHOTS, W } from './table.js';
 import { TUNE, jobsDone, paintReady, pizzaAim, pizzaValue, worth } from './sim.js';
 
@@ -334,60 +334,6 @@ function sling(c, pts, glow, p) {
   c.stroke();
 }
 
-// Scout's front legs: tabby fur, dark bands and a white mitten.
-function paw(c, f) {
-  const n = FLIP.length;
-  const fur = f.side < 0 ? COAT.brown : COAT.orange;
-  c.save();
-  c.translate(f.x, f.y);
-  c.scale(-f.side, 1);
-  c.rotate(f.angle);
-  const leg = (grow) => {
-    c.beginPath();
-    c.arc(0, 0, 11 + grow, Math.PI / 2, Math.PI * 1.5);
-    c.lineTo(n - 6, -8.5 - grow);
-    c.lineTo(n - 6, 8.5 + grow);
-    c.closePath();
-  };
-  c.fillStyle = 'rgb(46 28 20 / .3)';
-  c.beginPath();
-  c.roundRect(-10, -4, n + 20, 20, 10);
-  c.fill();
-  leg(1.5);
-  c.fillStyle = INK;
-  c.fill();
-  leg(-1.5);
-  c.fillStyle = fur;
-  c.fill();
-  c.save();
-  c.clip();
-  c.fillStyle = f.side < 0 ? COAT.orange : COAT.brown;
-  c.beginPath();
-  c.ellipse(10, 6, 13, 6, 0.2, 0, TAU);
-  c.fill();
-  c.lineCap = 'butt';
-  for (const [x, w] of [[-3, 4], [9, 4.5], [21, 5], [33, 6]]) {
-    c.beginPath();
-    c.moveTo(x - 1, -11);
-    c.quadraticCurveTo(x + 4, 0, x - 1, 11);
-    c.lineWidth = w;
-    c.strokeStyle = COAT.dark;
-    c.stroke();
-  }
-  c.restore();
-  c.beginPath();
-  c.ellipse(n - 4, 0, 14.5, 10.8, 0, 0, TAU);
-  c.fillStyle = COAT.white;
-  c.fill();
-  c.lineWidth = 2.8;
-  c.strokeStyle = INK;
-  c.stroke();
-  c.lineCap = 'round';
-  stroke(c, n + 3, -3.6, n + 9, -3.2, 2, INK);
-  stroke(c, n + 3, 3.6, n + 9, 3.2, 2, INK);
-  c.restore();
-}
-
 function basketball(c, b, size = 1) {
   c.save();
   c.translate(b.x, b.y);
@@ -638,7 +584,7 @@ export function draw(ctx, view, g, clock, calm) {
   c.scale(0.8, 0.8);
   drawHead(c, { mood: view.mood, look: Math.max(-1, Math.min(1, (lead.x - MID) / 110)) });
   c.restore();
-  for (const f of g.flippers) paw(c, f);
+  for (const f of g.flippers) drawPaw(c, f, FLIP.length);
 
   // Balls on the court, then the hoop, then balls in the air on their way to it.
   const ball = (b) => {

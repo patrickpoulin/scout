@@ -10,6 +10,8 @@ h1 { font-size: clamp(32px, 10vw, 50px); text-align: center; }
 
 #covers { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 34px 14px; min-height: 0; margin: 12px 0 22px; padding: 0 6px; }
 #covers.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* An odd one out takes the whole bottom shelf. */
+#covers.many .spot:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #covers a {
   position: relative; display: block; height: 100%; overflow: hidden; container-type: size;
   border: 4px solid #1d0e08; border-bottom-width: 0; border-radius: 12px 12px 0 0; color: #fff; text-decoration: none;
@@ -37,5 +39,6 @@ h1 { font-size: clamp(32px, 10vw, 50px); text-align: center; }
 
 @media (min-width: 640px), (orientation: landscape) {
   #covers, #covers.many { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  #covers.many .spot:last-child:nth-child(odd) { grid-column: auto; }
 }
 @media (max-height: 520px) { main { min-height: 320px; } h1 { font-size: 26px; } #covers { margin-top: 8px; } }

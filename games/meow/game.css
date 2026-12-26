@@ -1,0 +1,92 @@
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  position: fixed; inset: 0; background: #fffaf0;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+[hidden] { display: none !important; }
+
+#play {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+header { flex: none; display: flex; align-items: center; gap: 8px; width: min(100%, 520px); height: 42px; margin: 0 auto; padding: 0 12px; }
+#name { flex: 1; text-align: center; font: 400 16px/1 var(--display); }
+header .fish { width: 84px; }
+header .round { margin-left: 46px; }
+#game { flex: 1; width: 100%; height: 0; min-height: 0; display: block; }
+#live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.night { color: #fff; }
+
+.fish { display: flex; gap: 4px; }
+.fish svg { flex: 1; min-width: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; opacity: .45; }
+.fish svg circle { fill: currentColor; stroke: none; }
+.fish .on { fill: var(--sun); stroke: var(--ink); opacity: 1; }
+.fish .on circle { fill: var(--ink); }
+
+.round {
+  position: relative; flex: none; width: 46px; height: 46px; padding: 9px; border: 3px solid var(--ink); border-radius: 50%;
+  background: var(--snow); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.round svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+#pause { width: 34px; height: 34px; padding: 5px; border-width: 2.5px; }
+#pause::after { content: ''; position: absolute; inset: -8px -12px -10px -10px; }
+
+.screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: calc(8px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  text-align: center;
+}
+.dim { background: rgb(30 22 40 / .72); }
+.dim h2 { color: #fff; font-size: 44px; }
+
+/* Title and gallery, on one screen. The tables share whatever height is left. */
+#start { gap: 10px; justify-content: space-between; background: #fffaf0; }
+#start > * { position: relative; }
+#start #logo { position: absolute; left: 0; top: 0; width: 100%; height: 48%; }
+#start h1 {
+  margin-top: clamp(40px, 9.5vh, 84px); color: #fff; font-size: clamp(58px, min(23vw, 15vh), 130px); line-height: .9; letter-spacing: .01em;
+  -webkit-text-stroke: 12px var(--ink); paint-order: stroke fill;
+}
+#start p { max-width: 330px; font-size: 15px; line-height: 1.3; font-weight: 800; text-wrap: balance; }
+#gallery {
+  flex: 1; min-height: 0; width: min(100%, 460px); display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 7px 10px;
+}
+#gallery button {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 0; padding: 0; border: 0; background: none; color: var(--ink);
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#gallery .art { flex: 1; min-height: 0; max-width: 100%; aspect-ratio: 400 / 680; border: 3px solid var(--ink); border-radius: 8px; background: #fff; object-fit: cover; }
+#gallery .next .art { outline: 4px solid var(--sun); }
+#gallery button:active .art { transform: scale(.95); }
+#gallery .fish { width: 54px; height: 11px; gap: 2px; }
+#gallery .fish svg { stroke-width: 2.6; }
+nav { display: flex; align-items: center; justify-content: space-between; width: min(100%, 460px); }
+.back, .link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--ink);
+  font: 800 16px/1.2 var(--body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+
+/* The finished painting stays in view above a slim card. */
+#over { justify-content: flex-end; }
+.card { color: var(--ink); width: min(370px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 4px; border: 4px solid var(--ink); border-radius: 24px; background: var(--snow); animation: rise .35s ease-out; }
+.result { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.result .fish { flex: none; width: 108px; }
+.card h2 { font-size: 23px; }
+.row { display: flex; gap: 10px; }
+.row .btn { flex: 1; white-space: nowrap; padding: 8px 18px; min-height: 50px; font-size: 19px; }
+.plain { background: #fff; }
+.links { justify-content: space-between; }
+@keyframes rise { from { transform: translateY(60px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+
+@media (max-height: 600px) { #start { gap: 6px; } #start .btn { min-height: 46px; } #start p { font-size: 14px; } }
+
+/* A phone on its side. */
+@media (max-height: 480px) and (orientation: landscape) {
+  #start { display: grid; grid-template: auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1.2fr); justify-items: center; align-items: center; column-gap: 20px; }
+  #start #logo { width: 46%; height: 60%; }
+  #start h1 { font-size: 62px; margin-top: 54px; }
+  #gallery { grid-area: 1 / 2 / 5 / 3; width: 100%; height: 100%; grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); }
+  #over { align-items: flex-end; }
+  .card { width: 300px; }
+}
