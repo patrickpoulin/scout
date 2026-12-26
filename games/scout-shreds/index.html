@@ -29,7 +29,7 @@
   <h1>Scout <br>Shreds</h1>
   <div class="foot">
     <div class="intro">
-      <p class="how"><b>Tap</b> to leap<br><b>Hold</b> in the air to backflip</p>
+      <p class="how"><b>Tap</b> to leap<br><b>Hold</b> in the air to backflip<br><b>Tricks = speed</b></p>
       <div class="goals" id="startGoals"></div>
     </div>
     <button id="play" class="btn" type="button">Shred</button>
@@ -40,26 +40,32 @@
 <section id="paused" class="screen dim" hidden>
   <h2>Cat nap</h2>
   <div class="goals" id="pausedGoals"></div>
-  <button id="resume" class="btn" type="button">Keep shredding</button>
-  <a class="back" href="../../index.html">All Scout games</a>
+  <div class="after">
+    <button id="resume" class="btn" type="button">Keep shredding</button>
+    <a class="back" href="../../index.html">All Scout games</a>
+  </div>
 </section>
 
 <section id="over" class="screen dim" hidden>
   <div class="card">
     <canvas id="yell" aria-hidden="true"></canvas>
-    <h2>Mrowww!</h2>
-    <p id="why"></p>
-    <p class="big" id="final">0</p>
-    <p id="best"></p>
-    <dl>
-      <div><dd id="oMetres"></dd><dt>metres</dt></div>
-      <div><dd id="oTreats"></dd><dt>treats</dt></div>
-      <div><dd id="oFlips"></dd><dt>flips</dt></div>
-    </dl>
-    <p id="level" hidden>Level up! New scarf</p>
-    <div class="goals" id="overGoals"></div>
-    <button id="again" class="btn" type="button">Again</button>
-    <a class="back" href="../../index.html">All Scout games</a>
+    <div class="result">
+      <h2>Mrowww!</h2>
+      <p id="why"></p>
+      <p class="big" id="final">0</p>
+      <p id="best"></p>
+      <dl>
+        <div><dd id="oMetres"></dd><dt>metres</dt></div>
+        <div><dd id="oTreats"></dd><dt>treats</dt></div>
+        <div><dd id="oFlips"></dd><dt>flips</dt></div>
+      </dl>
+    </div>
+    <div class="after">
+      <p id="level" hidden>Level up! New scarf</p>
+      <div class="goals" id="overGoals"></div>
+      <button id="again" class="btn" type="button">Again</button>
+      <a class="back" href="../../index.html">All Scout games</a>
+    </div>
   </div>
 </section>
 <noscript>Scout Shreds needs JavaScript to run.</noscript>
