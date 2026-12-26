@@ -301,6 +301,60 @@ function limb(ctx, x0, y0, x1, y1, color, paw = 7.5) {
   ctx.stroke();
 }
 
+// Scout's front legs: tabby fur, dark bands and a white mitten. Used as pinball flippers.
+// f has x, y, side (-1 left, 1 right) and angle; n is the length.
+export function drawPaw(c, f, n = 66) {
+  const fur = f.side < 0 ? COAT.brown : COAT.orange;
+  c.save();
+  c.translate(f.x, f.y);
+  c.scale(-f.side, 1);
+  c.rotate(f.angle);
+  const leg = (grow) => {
+    c.beginPath();
+    c.arc(0, 0, 11 + grow, Math.PI / 2, Math.PI * 1.5);
+    c.lineTo(n - 6, -8.5 - grow);
+    c.lineTo(n - 6, 8.5 + grow);
+    c.closePath();
+  };
+  c.fillStyle = 'rgb(46 28 20 / .3)';
+  c.beginPath();
+  c.roundRect(-10, -4, n + 20, 20, 10);
+  c.fill();
+  leg(1.5);
+  c.fillStyle = COAT.ink;
+  c.fill();
+  leg(-1.5);
+  c.fillStyle = fur;
+  c.fill();
+  c.save();
+  c.clip();
+  c.fillStyle = f.side < 0 ? COAT.orange : COAT.brown;
+  c.beginPath();
+  c.ellipse(10, 6, 13, 6, 0.2, 0, TAU);
+  c.fill();
+  c.lineCap = 'butt';
+  for (const [x, w] of [[-3, 4], [9, 4.5], [21, 5], [33, 6]]) {
+    c.beginPath();
+    c.moveTo(x - 1, -11);
+    c.quadraticCurveTo(x + 4, 0, x - 1, 11);
+    c.lineWidth = w;
+    c.strokeStyle = COAT.dark;
+    c.stroke();
+  }
+  c.restore();
+  c.beginPath();
+  c.ellipse(n - 4, 0, 14.5, 10.8, 0, 0, TAU);
+  c.fillStyle = COAT.white;
+  c.fill();
+  c.lineWidth = 2.8;
+  c.strokeStyle = COAT.ink;
+  c.stroke();
+  c.lineCap = 'round';
+  line(c, [n + 3, -3.6, n + 9, -3.2], 2, COAT.ink);
+  line(c, [n + 3, 3.6, n + 9, 3.2], 2, COAT.ink);
+  c.restore();
+}
+
 export function drawBoard(ctx) {
   const path = () => {
     ctx.beginPath();

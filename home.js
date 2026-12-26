@@ -41,7 +41,8 @@ const covers = GAMES.map((game) => {
 function showSaves() {
   for (const { game, best } of covers) {
     const score = save.best(game.id);
-    best.textContent = score ? `Best ${score.toLocaleString()}` : game.hook;
+    const words = game.score || ((n) => `Best ${n.toLocaleString()}`);
+    best.textContent = score ? words(score) : game.hook;
   }
 }
 

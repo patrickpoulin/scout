@@ -1,5 +1,6 @@
 // The picture on each game's cover. Each one draws into a w by h box at time t, leaving the top for the title.
-import { COAT, drawHead, drawRider } from './shared/scout.js';
+import { COAT, drawHead, drawPaw, drawRider } from './shared/scout.js';
+import { drawSplat, makeSplat } from './games/meow/paint.js';
 import { drawBackdrop, TIMES } from './shared/scenery.js';
 
 function shreds(ctx, w, h, t) {
@@ -79,6 +80,27 @@ function jams(ctx, w, h, t) {
   ctx.stroke();
 }
 
+const SPLATS = [
+  [-0.36, 0.3, 0.3, '#8a4fd8', 5], [0.36, 0.26, 0.3, '#ff5a8a', 9], [-0.3, 0.8, 0.28, '#1e86d6', 21],
+  [0.34, 0.78, 0.3, '#2fae6b', 14], [0, 0.5, 0.34, '#ffb51f', 3],
+];
+
+function meow(ctx, w, h, t) {
+  ctx.fillStyle = '#fffaf0';
+  ctx.fillRect(0, 0, w, h);
+  const size = Math.min(w, h * 1.3);
+  for (const [x, y, r, color, seed] of SPLATS) drawSplat(ctx, makeSplat(w * (0.5 + x), h * y, size * r, color, seed));
+  // Scout looks over the edge, paws up and ready to flip.
+  const s = Math.min(w / 150, h / 190);
+  ctx.translate(w / 2, h - 34 * s);
+  ctx.scale(s, s);
+  ctx.save();
+  ctx.scale(1.25, 1.25);
+  drawHead(ctx, { mood: 'happy', look: Math.sin(t * 1.4) });
+  ctx.restore();
+  for (const side of [-1, 1]) drawPaw(ctx, { side, x: side * 104, y: 26, angle: 0.05 - Math.max(0, Math.sin(t * 2.8 + side)) * 0.3 }, 56);
+}
+
 function plain(ctx, w, h, t, game) {
   ctx.fillStyle = game.color;
   ctx.fillRect(0, 0, w, h);
@@ -88,7 +110,7 @@ function plain(ctx, w, h, t, game) {
   drawHead(ctx, { look: Math.sin(t) });
 }
 
-const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams };
+const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams, meow };
 
 export function drawCover(ctx, w, h, t, game) {
   ctx.save();

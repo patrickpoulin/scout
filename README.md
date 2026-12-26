@@ -7,6 +7,7 @@ Small phone games starring Scout the cat. Plain HTML, CSS and JavaScript with no
 - `covers.js`: the picture on each game's cover
 - `games/scout-shreds/`: the snowboarding game (`sim.js` rules and course, `goals.js` goals and scarves, `render.js` drawing, `main.js` screens and input)
 - `games/scout-jams/`: the basketball pinball game (`table.js` layout, `sim.js` physics and rules, `trivia.js` questions, `render.js` drawing, `dmd.js` scoreboard, `sfx.js` sounds, `main.js` screens and input)
+- `games/meow/`: the paint pinball game (`tables.js` the twelve tables, `sim.js` physics and rules, `paint.js` splats, `render.js` drawing, `sfx.js` sounds, `main.js` screens and input)
 - `shared/`: cartoon Scout, scenery, sounds, saved scores and fonts for every game to reuse
 
 ## Run it
@@ -21,7 +22,7 @@ Then open http://localhost:8000.
 
 ## Add a game
 
-Put it in `games/<name>/`, then add it to `games.js` with an `id`, a one-word `hook`, a `color` and an `href`. Draw its cover picture in `covers.js`; without one it gets Scout's face on the game's colour.
+Put it in `games/<name>/`, then add it to `games.js` with an `id`, a one-word `hook`, a `color` and an `href`. A `score` function can word its best score differently. Draw its cover picture in `covers.js`; without one it gets Scout's face on the game's colour.
 
 The landing page is meant to fit the whole collection on one phone screen, so check it at 360 x 560 after adding a game.
 
@@ -34,5 +35,11 @@ Speed, momentum, gravity, leap height, flips and the vacuum chase are in `TUNE` 
 The rules follow the 1997 pinball machine NBA Fastbreak: two-shot combos, In the Paint, Power Hoops, a snack bar of side games, multiballs, and a timed final (Mamba Mode) once all five jobs are done. To suit a phone there are three wide shots in place of the real machine's seven, and hitting all three (J-A-M) opens the snack bar or a multiball. All art and names are our own.
 
 Flipper speed, ball save and every timer are in `TUNE` at the top of `games/scout-jams/sim.js`. The layout is in `table.js`, and stretches between 640 and 820 units tall to fill the screen.
+
+## Tune MEOW
+
+MEOW plays in the style of the pinball game INKS: burst every pad of paint on a small table to finish it, and keep the painting. Balls are unlimited, but each one lost costs one of three fish, and after three the ball rolls in mud. All tables, art, names and sounds are our own.
+
+Gravity, bounce, flipper speed and drying time are in `TUNE` at the top of `games/meow/sim.js`. To add a table, add an entry to `TABLES` in `tables.js`; the comments there explain the pieces. Wrap heights in `Y()` so the table stretches to fit the phone. The gallery has room for twelve, so change its grid in `game.css` if you add more.
 
 Fonts are Bowlby One and Figtree, used under the SIL Open Font License (see `shared/fonts/`).

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MEOW</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Paint pinball starring Scout the cat. Flip Scout's paws, burst every pad of paint and leave a painting behind.">
+<meta name="theme-color" content="#fffaf0">
+<meta property="og:title" content="MEOW">
+<meta property="og:description" content="Paint pinball starring Scout the cat.">
+<link rel="icon" href="../../shared/icon-192.png">
+<link rel="apple-touch-icon" href="../../shared/icon-192.png">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="play" hidden>
+  <header>
+    <div id="fish" class="fish" role="img"></div>
+    <span id="name"></span>
+    <button id="pause" class="round" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </header>
+  <canvas id="game" aria-label="A small pinball table with pads of paint and Scout's paws as flippers"></canvas>
+</div>
+<div id="live" aria-live="polite"></div>
+
+<section id="start" class="screen">
+  <canvas id="logo" aria-hidden="true"></canvas>
+  <h1>MEOW</h1>
+  <p>Burst every pad of paint. Lose no balls to earn three fish.</p>
+  <div id="gallery" aria-label="Choose a table"></div>
+  <button id="go" class="btn" type="button"></button>
+  <nav><a class="back" href="../../index.html">All Scout games</a><button class="round mute" type="button"></button></nav>
+</section>
+
+<section id="paused" class="screen dim" hidden>
+  <h2>Cat nap</h2>
+  <button id="resume" class="btn" type="button">Keep painting</button>
+  <div class="row">
+    <button id="restart" class="btn plain" type="button">Start over</button>
+    <button class="btn plain toGallery" type="button">Gallery</button>
+  </div>
+  <button class="round mute" type="button"></button>
+</section>
+
+<section id="over" class="screen" hidden>
+  <div class="card">
+    <div class="result"><div id="oFish" class="fish" role="img"></div><h2 id="verdict"></h2></div>
+    <div class="row">
+      <button id="again" class="btn plain" type="button">Again</button>
+      <button id="next" class="btn" type="button">Next</button>
+    </div>
+    <div class="row links">
+      <button class="link toGallery" type="button">Gallery</button>
+      <button id="share" class="link" type="button">Save painting</button>
+    </div>
+  </div>
+</section>
+<noscript>MEOW needs JavaScript to run.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
