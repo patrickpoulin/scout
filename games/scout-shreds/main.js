@@ -14,7 +14,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let run = createRun();
 let view = createView();
-let mode = 'start'; // start, play, crash, over, paused
+let mode = 'start'; // start, play, count, crash, over, paused, turn
 let dpr = 1;
 let last = 0;
 let spare = 0;
@@ -24,8 +24,14 @@ let toastTimer = 0;
 let streak = 0;
 let hints = [];
 let ribbonHint = true;
+let uprightOk = false; // the player chose to play upright anyway
+let behindTurn = 'start'; // what to go back to once the phone is sideways
+let countTimer = 0;
 let sending = -9; // when the last full send began, so its message isn't replaced straight away
 let progress = fresh(save.progress(GAME));
+
+// A phone held upright. Computers and tablets are never asked to turn.
+const upright = matchMedia('(orientation: portrait) and (pointer: coarse) and (max-width: 600px)');
 
 const WHY = {
   rock: 'Rock 1, Scout 0.',
@@ -43,6 +49,8 @@ function fit() {
   canvas.height = Math.round(innerHeight * dpr);
   resize(view, innerWidth, innerHeight);
   follow(view, run, 0, true);
+  // Resizing wipes the canvas, and a paused game wouldn't repaint it.
+  draw(ctx, view, run, dpr, clock, calm, scarfFor(progress));
 }
 
 function toast(text, seconds = 1) {
@@ -53,7 +61,7 @@ function toast(text, seconds = 1) {
 }
 
 function show(name) {
-  for (const id of ['start', 'paused', 'over']) $(id).hidden = id !== name;
+  for (const id of ['start', 'paused', 'turn', 'over']) $(id).hidden = id !== name;
   $('hud').hidden = name !== null;
   sound.music(name === null);
 }
@@ -93,10 +101,45 @@ function begin() {
   ];
   $('toast').classList.remove('on');
   show(null);
+  checkTurn();
+}
+
+// Holds the game while a phone is upright, and carries on once it's sideways.
+function checkTurn() {
+  if (upright.matches && !uprightOk) {
+    if (!['start', 'play', 'count'].includes(mode)) return;
+    behindTurn = mode === 'start' ? 'start' : 'play';
+    clearTimeout(countTimer);
+    release(run);
+    $('toast').classList.remove('on');
+    mode = 'turn';
+    show('turn');
+  } else if (mode === 'turn') {
+    if (behindTurn === 'start') {
+      mode = 'start';
+      show('start');
+    } else countIn(3);
+  }
+}
+
+// 3, 2, 1: time to get both thumbs back on the phone.
+function countIn(n) {
+  if (!n) {
+    mode = 'play';
+    return;
+  }
+  if (mode !== 'count') {
+    mode = 'count';
+    show(null);
+  }
+  toast(String(n), 0.5);
+  countTimer = setTimeout(() => countIn(n - 1), 650);
 }
 
 function pause() {
-  if (mode !== 'play') return;
+  if (mode !== 'play' && mode !== 'count') return;
+  clearTimeout(countTimer);
+  $('toast').classList.remove('on');
   mode = 'paused';
   release(run);
   listGoals('pausedGoals');
@@ -238,7 +281,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000 || 0);
   last = now;
-  if (mode === 'paused' || mode === 'over') return;
+  if (['paused', 'over', 'turn', 'count'].includes(mode)) return;
   clock += dt;
   spare += dt;
   while (spare >= STEP) {
@@ -301,6 +344,7 @@ function resumeRun() {
   sound.wake();
   mode = 'play';
   show(null);
+  checkTurn();
 }
 
 function drawMute() {
@@ -319,6 +363,11 @@ click('play', begin);
 click('again', begin);
 click('pause', pause);
 click('resume', resumeRun);
+click('upright', () => {
+  uprightOk = true;
+  sound.wake();
+  checkTurn();
+});
 click('mute', () => {
   save.setMuted(!save.muted());
   sound.wake();
@@ -327,12 +376,17 @@ click('mute', () => {
 });
 document.addEventListener('visibilitychange', () => document.hidden && pause());
 addEventListener('blur', pause);
-addEventListener('resize', fit);
+addEventListener('resize', () => {
+  fit();
+  checkTurn();
+});
+upright.addEventListener('change', checkTurn);
 
 drawMute();
 listGoals('startGoals');
 view.sit = 0.44;
 fit();
+checkTurn();
 requestAnimationFrame(frame);
 
 // A handle for automated play-tests.

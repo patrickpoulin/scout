@@ -49,6 +49,14 @@ body {
 #paused h2 { color: #fff; font-size: 44px; }
 #paused .back { color: #fff; }
 
+#turn { background: #1f6f8f; color: #fff; }
+#turn h2 { max-width: 330px; font-size: 32px; }
+#turn p { max-width: 310px; font-size: 18px; }
+#turn .back { border: 0; background: none; color: #fff; font: 800 17px/1.2 var(--body); text-decoration: underline; cursor: pointer; }
+.phone { position: relative; width: 86px; height: 156px; margin: 10px 0 14px; border: 6px solid var(--ink); border-radius: 18px; background: linear-gradient(#b4dcda 58%, #fff 58%); animation: turn 2.6s ease-in-out infinite; }
+.phone::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 26px; height: 5px; margin-left: -13px; border-radius: 3px; background: var(--ink); }
+@keyframes turn { 0%, 20% { transform: none; } 55%, 85% { transform: rotate(-90deg); } 100% { transform: none; } }
+
 .card {
   width: min(350px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y;
   display: flex; flex-direction: column; align-items: center;
@@ -99,6 +107,7 @@ body {
     gap: 10px;
     padding: calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
   }
+  #toast { top: 7%; }
   .screen .btn { min-height: 48px; padding: 8px 24px; font-size: 19px; }
   .goals li { font-size: 15px; line-height: 1.25; }
 
@@ -130,4 +139,4 @@ body {
   #start h1 { margin-top: 6px; font-size: 12vh; }
   .foot { gap: 2px; }
 }
-@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } .phone { animation: none; transform: rotate(-90deg); } }

@@ -25,7 +25,9 @@ export function createView() {
 export function resize(view, cssW, cssH) {
   view.cssW = cssW;
   view.cssH = cssH;
-  view.base = Math.max(0.42, Math.min(cssW / 640, cssH / 860));
+  // A sideways phone is short, so ride closer in, with Scout mid-screen so the vacuum fits behind.
+  view.wide = cssW > cssH && cssH < 560;
+  view.base = Math.max(0.36, Math.min(cssW / 640, cssH / (view.wide ? 690 : 860)));
   setZoom(view, view.zoom);
 }
 
@@ -43,7 +45,7 @@ export function follow(view, run, dt, snap) {
   const lead = run.vacuum?.state === 'chase' ? 0.46 : 0.27;
   view.lead += (lead - view.lead) * Math.min(1, dt * 1.6);
   view.x = run.x - Math.min(view.w * view.lead, 460);
-  const goal = run.y * 0.5 + baseY(run, run.x + 60) * 0.5 - view.h * view.sit;
+  const goal = run.y * 0.5 + baseY(run, run.x + 60) * 0.5 - view.h * (view.wide ? 0.52 : view.sit);
   view.y = snap ? goal : view.y + (goal - view.y) * Math.min(1, dt * 7);
   view.shake = Math.max(0, view.shake - dt * 2.4);
 }
