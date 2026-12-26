@@ -10,13 +10,6 @@ export const GAMES = [
     color: '#2f5bea',
   },
   {
-    id: 'scout-jams',
-    title: 'Scout Jams',
-    hook: 'Pinball',
-    href: 'games/scout-jams/index.html',
-    color: '#d8412f',
-  },
-  {
     id: 'meow',
     title: 'MEOW',
     hook: 'Paint',

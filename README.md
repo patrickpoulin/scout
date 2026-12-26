@@ -6,7 +6,7 @@ Small phone games starring Scout the cat. Plain HTML, CSS and JavaScript with no
 - `games.js`: the list of games
 - `covers.js`: the picture on each game's cover
 - `games/scout-shreds/`: the snowboarding game (`sim.js` rules and course, `goals.js` goals and scarves, `render.js` drawing, `main.js` screens and input)
-- `games/scout-jams/`: the basketball pinball game (`table.js` layout, `sim.js` physics and rules, `trivia.js` questions, `render.js` drawing, `dmd.js` scoreboard, `sfx.js` sounds, `main.js` screens and input)
+- `games/scout-jams/`: the basketball pinball game, off the landing page but still playable at its own address (`table.js` layout, `sim.js` physics and rules, `trivia.js` questions, `render.js` drawing, `dmd.js` scoreboard, `sfx.js` sounds, `main.js` screens and input)
 - `games/meow/`: the paint pinball game (`tables.js` the twelve tables, `sim.js` physics and rules, `paint.js` splats, `render.js` drawing, `sfx.js` sounds, `main.js` screens and input)
 - `shared/`: cartoon Scout, scenery, sounds, saved scores and fonts for every game to reuse
 
