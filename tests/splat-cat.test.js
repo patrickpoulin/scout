@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_H, MID, MIN_H, TABLES, W } from '../games/meow/tables.js';
-import { rng } from '../games/meow/paint.js';
-import { FISH, autoplay, createGame, fish, flip, inside, launch, muddy, step } from '../games/meow/sim.js';
+import { MAX_H, MID, MIN_H, TABLES, W } from '../games/splat-cat/tables.js';
+import { rng } from '../games/splat-cat/paint.js';
+import { FISH, autoplay, createGame, fish, flip, inside, launch, muddy, step } from '../games/splat-cat/sim.js';
 
 const DT = 1 / 60;
 

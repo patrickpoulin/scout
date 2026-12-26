@@ -1,4 +1,4 @@
-// Draws MEOW: a sheet of paper that keeps every splat, with the cut-out table lying on top of it.
+// Draws Splat Cat: a sheet of paper that keeps every splat, with the cut-out table lying on top of it.
 import { COAT, drawHead, drawPaw } from '../../shared/scout.js';
 import { drawSplat, makeSplat } from './paint.js';
 import { FISH } from './sim.js';
