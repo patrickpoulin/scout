@@ -7,13 +7,13 @@ body {
 [hidden] { display: none !important; }
 
 #cabinet {
-  position: absolute; inset: 0; margin: 0 auto; max-width: min(100%, 62vh); background: #3a1230;
+  position: absolute; inset: 0; margin: 0 auto; max-width: min(100%, calc((100dvh - 40px) / 1.6)); background: #3a1230;
   box-shadow: 0 0 0 14px #ffd23f, 0 0 0 28px #ff8a3c, 0 0 0 42px #d8412f;
-  display: flex; flex-direction: column; gap: 6px;
-  padding: calc(8px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  display: flex; flex-direction: column; gap: 2px;
+  padding: calc(3px + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-header { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px; }
-#dmd { flex: 1; width: 0; aspect-ratio: 4; border: 4px solid var(--ink); border-radius: 8px; box-shadow: 0 0 0 3px #d8412f; margin: 3px; }
+header { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px; }
+#dmd { flex: 1; width: 0; aspect-ratio: 10; border-radius: 4px; }
 #game { flex: 1; width: 100%; height: 0; min-height: 0; display: block; }
 #live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -22,6 +22,10 @@ header { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 1
   background: var(--snow); cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .round svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Small to look at, but the touch area reaches past the edge. */
+#pause { position: relative; width: 34px; height: 34px; padding: 5px; border-width: 2.5px; }
+#pause::after { content: ''; position: absolute; inset: -4px -8px -10px -6px; }
 
 .screen {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
@@ -51,6 +55,14 @@ b { font-weight: 800; }
 .how dt { flex: none; width: 38px; padding: 5px 0; border-radius: 8px; background: #d8412f; color: #fff; font: 400 17px/1 var(--display); text-align: center; }
 .how .mm dt { background: #47207a; color: #ffc928; }
 .how dd { margin: 0; font-size: 15px; line-height: 1.25; }
+.tip { font-weight: 800; }
+@media (max-height: 620px) { .tip { display: none; } h1 { font-size: 44px; } .how dl { gap: 3px; } }
+.list { gap: 8px; padding: 14px 18px; width: auto; }
+.list p { font-weight: 800; }
+#jobs { margin: 0; padding: 0; list-style: none; text-align: left; }
+#jobs li { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+#jobs b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #0d555c; color: #fff; font: 400 15px/28px var(--display); text-align: center; }
+#jobs .done b { background: var(--sun); color: var(--ink); }
 .links { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--ink); font-weight: 800; text-underline-offset: 4px; }
 #over h2 { font-size: 30px; color: #d8412f; }

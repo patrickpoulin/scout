@@ -6,7 +6,7 @@ Small phone games starring Scout the cat. Plain HTML, CSS and JavaScript with no
 - `games.js`: the list of games and ideas
 - `covers.js`: the picture on each game's cover
 - `games/scout-shreds/`: the snowboarding game (`sim.js` rules and course, `goals.js` goals and scarves, `render.js` drawing, `main.js` screens and input)
-- `games/scout-jams/`: the basketball pinball game (`sim.js` table, physics and scoring, `render.js` drawing, `dmd.js` scoreboard, `sfx.js` sounds, `main.js` screens and input)
+- `games/scout-jams/`: the basketball pinball game (`table.js` layout, `sim.js` physics and rules, `trivia.js` questions, `render.js` drawing, `dmd.js` scoreboard, `sfx.js` sounds, `main.js` screens and input)
 - `shared/`: cartoon Scout, scenery, sounds, saved scores and fonts for every game to reuse
 
 ## Run it
@@ -31,6 +31,8 @@ Speed, momentum, gravity, leap height, flips and the vacuum chase are in `TUNE` 
 
 ## Tune Scout Jams
 
-Flipper speed, ball save, Mamba Mode length and free throw difficulty are in `TUNE` at the top of `games/scout-jams/sim.js`. The table layout sits just below it.
+The rules follow the 1997 pinball machine NBA Fastbreak: five main shots, two-shot combos, In the Paint, Power Hoops, a snack bar of side games, multiballs, and a timed final (Mamba Mode) once all five jobs are done. All art and names are our own.
+
+Flipper speed, ball save and every timer are in `TUNE` at the top of `games/scout-jams/sim.js`. The layout is in `table.js`, and stretches between 640 and 820 units tall to fill the screen.
 
 Fonts are Bowlby One and Figtree, used under the SIL Open Font License (see `shared/fonts/`).

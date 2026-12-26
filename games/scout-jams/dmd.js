@@ -1,8 +1,7 @@
-// The scoreboard: a 128 x 32 dot-matrix display, like the ones on old pinball machines.
-import { TUNE, WORD } from './sim.js';
+// The scoreboard: a slim 160 x 16 dot-matrix display, like the ones on old pinball machines.
 
-const COLS = 128;
-const ROWS = 32;
+const COLS = 160;
+const ROWS = 16;
 
 // 5 x 7 letters. Each pair of hex digits is a column, lowest bit at the top.
 const FONT = Object.fromEntries(
@@ -10,7 +9,7 @@ const FONT = Object.fromEntries(
   8 3649494936 9 064949291e A 7e1111117e B 7f49494936 C 3e41414122 D 7f4141221c E 7f49494941 F 7f09090901
   G 3e4149497a H 7f0808087f I 00417f4100 J 2040413f01 K 7f08142241 L 7f40404040 M 7f020c027f N 7f0408107f
   O 3e4141413e P 7f09090906 Q 3e4151215e R 7f09192946 S 4649494931 T 01017f0101 U 3f4040403f V 1f2040201f
-  W 7f2018207f X 6314081463 Y 0304780403 Z 6151494543 ! 00005f0000 + 08083e0808 - 0808080808 : 0036360000`
+  W 7f2018207f X 6314081463 Y 0304780403 Z 6151494543 ! 00005f0000 + 08083e0808 - 0808080808 : 0036360000 / 2010080402 ? 0201510906 = 1414141414`
     .trim().split(/\s+/).reduce((all, v, i, a) => (i % 2 ? [...all, [a[i - 1], v.match(/../g).map((h) => parseInt(h, 16))]] : all), []),
 );
 
@@ -68,29 +67,22 @@ export function createDmd(canvas) {
     clear() {
       message = null;
     },
-    draw(g, now, { hint, calm }) {
+    // Score on the left, two short lines on the right.
+    draw(score, [top, bottom], now, { theme = 'court', flash = false, calm }) {
       dots.fill(0);
-      const mamba = g.mamba > 0;
+      const pulse = calm || now % 0.8 < 0.55;
       if (message && now < message.until) {
         const lit = calm || (now - message.from) % 0.3 < 0.2 ? 3 : 2;
-        const k = wide(message.top, 2) <= COLS ? 2 : 1;
-        centre(message.top, message.bottom ? (k === 2 ? 3 : 6) : 9, k, lit);
-        if (message.bottom) centre(message.bottom, 22, 1, 2);
+        if (message.bottom) {
+          centre(message.top, 0, 1, lit);
+          centre(message.bottom, 9, 1, 2);
+        } else centre(message.top, 1, wide(message.top, 2) <= COLS ? 2 : 1, lit);
       } else {
-        print(String(g.score), 2, 1, 3, 3);
-        if (mamba) {
-          const left = String(Math.ceil(g.mamba));
-          print(left, COLS - 2 - wide(left, 2), 1, 2, 3);
-          print('2X', COLS - 2 - wide('2X', 1), 17, 1, 2);
-          block(2, 27, Math.round((124 * g.mamba) / TUNE.mambaTime), 3, 2);
-        } else {
-          const q = `Q${g.quarter}`;
-          print(q, COLS - 2 - wide(q, 2), 1, 2, 2);
-          if (hint) print(hint, COLS - 2 - wide(hint, 1), 24, 1, calm || now % 0.8 < 0.55 ? 3 : 1);
-          else [...WORD].forEach((c, i) => print(c, 86 + i * 8, 24, 1, i < g.letters ? 3 : 1));
-        }
+        print(String(score), 1, 1, 2, 3);
+        print(top, COLS - 1 - wide(top, 1), 0, 1, 2);
+        print(bottom, COLS - 1 - wide(bottom, 1), 9, 1, flash && !pulse ? 1 : 3);
       }
-      paint(mamba ? 'mamba' : 'court');
+      paint(theme);
     },
   };
 }

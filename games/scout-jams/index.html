@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Scout Jams</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Retro basketball pinball starring Scout the cat. Flip Scout's paws, shoot threes and unlock Mamba Mode.">
+<meta name="description" content="Retro basketball pinball starring Scout the cat. Flip Scout's paws, hit combos, play In the Paint and win a ring in Mamba Mode.">
 <meta name="theme-color" content="#3a1230">
 <meta property="og:title" content="Scout Jams">
 <meta property="og:description" content="Retro basketball pinball starring Scout the cat.">
@@ -26,13 +26,14 @@
 <section id="start" class="screen">
   <h1>Scout<br>Jams</h1>
   <div class="card how">
-    <p><b>Hold, then let go</b> to launch the ball.<br><b>Tap left or right</b> to flip Scout's paws.</p>
+    <p><b>Tap left or right</b> to flip Scout's paws.</p>
     <dl>
-      <div><dt>1</dt><dd>Free throws: light up FOUL</dd></div>
-      <div><dt>2</dt><dd>Drop it through the hoop</dd></div>
-      <div><dt>3</dt><dd>Shoot into a corner pocket</dd></div>
-      <div class="mm"><dt>2×</dt><dd>Mamba Mode: light up MAMBA</dd></div>
+      <div><dt>1</dt><dd>Center ramp: a free throw</dd></div>
+      <div><dt>2</dt><dd>Combos: hit two shots in a row</dd></div>
+      <div><dt>3</dt><dd>Hit the 3-P-T targets to light threes</dd></div>
+      <div class="mm"><dt>2×</dt><dd>Light MAMBA for Mamba Mode</dd></div>
     </dl>
+    <p class="tip">Flashing arrows show the shots to hit.</p>
     <button id="play" class="btn" type="button">Tip off</button>
     <div class="links"><a class="back" href="../../index.html">All Scout games</a><button class="round mute" type="button"></button></div>
   </div>
@@ -40,6 +41,7 @@
 
 <section id="paused" class="screen dim" hidden>
   <h2>Time out</h2>
+  <div class="card list"><p>Light all five for Mamba Mode</p><ul id="jobs"></ul></div>
   <button id="resume" class="btn" type="button">Back to the game</button>
   <button class="round mute" type="button"></button>
   <a class="back" href="../../index.html">All Scout games</a>
@@ -55,7 +57,7 @@
       <div><dd id="oOnes"></dd><dt>free throws</dt></div>
       <div><dd id="oTwos"></dd><dt>twos</dt></div>
       <div><dd id="oThrees"></dd><dt>threes</dt></div>
-      <div><dd id="oMambas"></dd><dt>Mambas</dt></div>
+      <div><dd id="oRings"></dd><dt>rings</dt></div>
     </dl>
     <button id="again" class="btn" type="button">Run it back</button>
     <a class="back" href="../../index.html">All Scout games</a>
