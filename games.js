@@ -15,7 +15,7 @@ export const GAMES = [
     title: 'Scout Jams',
     hook: 'Pinball',
     href: 'games/scout-jams/index.html',
-    blurb: "Retro basketball pinball. Flip Scout's paws, shoot threes and unlock Mamba Mode.",
+    blurb: "Retro basketball pinball. Chain combos, beat the vacuum in the paint and win a ring.",
     color: '#d8412f',
     foil: '#ffd23f',
   },
