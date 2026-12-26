@@ -15,7 +15,7 @@ function ready() {
   return ctx && ctx.state === 'running' && !muted();
 }
 
-function tone(from, to, time, { type = 'triangle', gain = 0.16, delay = 0 } = {}) {
+export function tone(from, to, time, { type = 'triangle', gain = 0.16, delay = 0 } = {}) {
   if (!ready()) return;
   const t = ctx.currentTime + delay;
   const o = ctx.createOscillator();
@@ -28,6 +28,26 @@ function tone(from, to, time, { type = 'triangle', gain = 0.16, delay = 0 } = {}
   o.connect(g).connect(ctx.destination);
   o.start(t);
   o.stop(t + time);
+}
+
+// A burst of filtered hiss, sliding between two pitches.
+export function noise(time, from, to, gain = 0.2) {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * time), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(from, t);
+  filter.frequency.exponentialRampToValueAtTime(to, t + time);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + time);
+  source.connect(filter).connect(g).connect(ctx.destination);
+  source.start(t);
 }
 
 export const leap = () => tone(260, 620, 0.18);

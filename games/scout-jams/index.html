@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scout Jams</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Retro basketball pinball starring Scout the cat. Flip Scout's paws, shoot threes and unlock Mamba Mode.">
+<meta name="theme-color" content="#3a1230">
+<meta property="og:title" content="Scout Jams">
+<meta property="og:description" content="Retro basketball pinball starring Scout the cat.">
+<link rel="icon" href="../../shared/icon-192.png">
+<link rel="apple-touch-icon" href="../../shared/icon-192.png">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="cabinet">
+  <header>
+    <canvas id="dmd" aria-hidden="true"></canvas>
+    <button id="pause" class="round" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </header>
+  <canvas id="game" aria-label="A basketball pinball table with Scout's paws as flippers"></canvas>
+</div>
+<div id="live" aria-live="polite"></div>
+
+<section id="start" class="screen">
+  <h1>Scout<br>Jams</h1>
+  <div class="card how">
+    <p><b>Hold, then let go</b> to launch the ball.<br><b>Tap left or right</b> to flip Scout's paws.</p>
+    <dl>
+      <div><dt>1</dt><dd>Free throws: light up FOUL</dd></div>
+      <div><dt>2</dt><dd>Drop it through the hoop</dd></div>
+      <div><dt>3</dt><dd>Shoot into a corner pocket</dd></div>
+      <div class="mm"><dt>2×</dt><dd>Mamba Mode: light up MAMBA</dd></div>
+    </dl>
+    <button id="play" class="btn" type="button">Tip off</button>
+    <div class="links"><a class="back" href="../../index.html">All Scout games</a><button class="round mute" type="button"></button></div>
+  </div>
+</section>
+
+<section id="paused" class="screen dim" hidden>
+  <h2>Time out</h2>
+  <button id="resume" class="btn" type="button">Back to the game</button>
+  <button class="round mute" type="button"></button>
+  <a class="back" href="../../index.html">All Scout games</a>
+</section>
+
+<section id="over" class="screen dim" hidden>
+  <div class="card">
+    <h2>Final buzzer</h2>
+    <p class="big" id="final">0</p>
+    <p id="rank"></p>
+    <p id="best"></p>
+    <dl class="box">
+      <div><dd id="oOnes"></dd><dt>free throws</dt></div>
+      <div><dd id="oTwos"></dd><dt>twos</dt></div>
+      <div><dd id="oThrees"></dd><dt>threes</dt></div>
+      <div><dd id="oMambas"></dd><dt>Mambas</dt></div>
+    </dl>
+    <button id="again" class="btn" type="button">Run it back</button>
+    <a class="back" href="../../index.html">All Scout games</a>
+  </div>
+</section>
+<noscript>Scout Jams needs JavaScript to run.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

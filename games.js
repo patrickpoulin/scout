@@ -8,6 +8,13 @@ export const GAMES = [
     foil: '#ffd23f',
   },
   {
+    title: 'Scout Jams',
+    href: 'games/scout-jams/index.html',
+    blurb: "Retro basketball pinball. Flip Scout's paws, shoot threes and unlock Mamba Mode.",
+    color: '#d8412f',
+    foil: '#ffd23f',
+  },
+  {
     title: 'Ribbon Pounce',
     blurb: 'Swipe a ribbon around the couch to tease kitten Scout, then time the pounce.',
     color: '#ff3f7f',
