@@ -1,6 +1,7 @@
 // Scout mid-leap over a hoop. Used on the title screen and the landing page cover.
 import { TUNE } from './sim.js';
-import { VENOM, drawCurl, hoopBack, hoopFront } from './render.js';
+import { drawCurl } from '../../shared/scout.js';
+import { VENOM, hoopBack, hoopFront } from './render.js';
 
 export function drawPoster(c, w, h, t) {
   const s = Math.min(w / 230, h / 190);

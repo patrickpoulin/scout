@@ -3,7 +3,8 @@ import { COAT, drawHead, drawPaw, drawRider } from './shared/scout.js';
 import { drawSplat, makeSplat } from './games/splat-cat/paint.js';
 import { drawPoster } from './games/upsies/poster.js';
 import { drawPoster as drawShooter } from './games/meow-mba/poster.js';
-import { drawBackdrop, TIMES } from './shared/scenery.js';
+import { drawPoster as drawLap } from './games/lap-attack/poster.js';
+import { drawBackdrop, hash, TIMES } from './shared/scenery.js';
 
 function shreds(ctx, w, h, t) {
   const p = TIMES[0];
@@ -126,6 +127,28 @@ function mentality(ctx, w, h, t) {
   drawShooter(ctx, w, h - top, t);
 }
 
+function lap(ctx, w, h, t) {
+  ctx.fillStyle = '#2c8f83';
+  ctx.fillRect(0, 0, w, h);
+  // A maze on the wallpaper, faint enough to sit behind the title.
+  const q = Math.max(16, Math.min(w, h) / 7);
+  ctx.beginPath();
+  for (let y = 0; y * q < h; y++) {
+    for (let x = 0; x * q < w; x++) {
+      ctx.moveTo(x * q, y * q);
+      if (hash(x * 31 + y * 17) < 0.5) ctx.lineTo((x + 1) * q, y * q);
+      else ctx.lineTo(x * q, (y + 1) * q);
+    }
+  }
+  ctx.lineWidth = q * 0.16;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgb(0 0 0 / .16)';
+  ctx.stroke();
+  const top = h * (w > h ? 0.3 : 0.27);
+  ctx.translate(0, top);
+  drawLap(ctx, w, h - top, t);
+}
+
 function plain(ctx, w, h, t, game) {
   ctx.fillStyle = game.color;
   ctx.fillRect(0, 0, w, h);
@@ -135,7 +158,7 @@ function plain(ctx, w, h, t, game) {
   drawHead(ctx, { look: Math.sin(t) });
 }
 
-const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams, meow, upsies: hoops, 'meow-mba': mentality };
+const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams, meow, upsies: hoops, 'meow-mba': mentality, 'lap-attack': lap };
 
 export function drawCover(ctx, w, h, t, game) {
   ctx.save();

@@ -31,4 +31,12 @@ export const GAMES = [
     href: 'games/meow-mba/index.html',
     color: '#c9493a',
   },
+  {
+    id: 'lap-attack',
+    title: 'Lap Attack',
+    hook: 'Mazes',
+    href: 'games/lap-attack/index.html',
+    color: '#2c8f83',
+    score: (n) => `${n} of 30`,
+  },
 ];
