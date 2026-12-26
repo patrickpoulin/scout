@@ -2,6 +2,7 @@
 import { COAT, drawHead, drawPaw, drawRider } from './shared/scout.js';
 import { drawSplat, makeSplat } from './games/splat-cat/paint.js';
 import { drawPoster } from './games/upsies/poster.js';
+import { drawPoster as drawShooter } from './games/meow-mba/poster.js';
 import { drawBackdrop, TIMES } from './shared/scenery.js';
 
 function shreds(ctx, w, h, t) {
@@ -114,6 +115,17 @@ function hoops(ctx, w, h, t) {
   drawPoster(ctx, w, h - top, t);
 }
 
+function mentality(ctx, w, h, t) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#c9493a');
+  sky.addColorStop(1, '#f08a45');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  const top = h * (w > h ? 0.36 : 0.27);
+  ctx.translate(0, top);
+  drawShooter(ctx, w, h - top, t);
+}
+
 function plain(ctx, w, h, t, game) {
   ctx.fillStyle = game.color;
   ctx.fillRect(0, 0, w, h);
@@ -123,7 +135,7 @@ function plain(ctx, w, h, t, game) {
   drawHead(ctx, { look: Math.sin(t) });
 }
 
-const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams, meow, upsies: hoops };
+const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams, meow, upsies: hoops, 'meow-mba': mentality };
 
 export function drawCover(ctx, w, h, t, game) {
   ctx.save();

@@ -24,4 +24,11 @@ export const GAMES = [
     href: 'games/upsies/index.html',
     color: '#24586b',
   },
+  {
+    id: 'meow-mba',
+    title: 'Meow-mba Mentality',
+    hook: 'Shoot',
+    href: 'games/meow-mba/index.html',
+    color: '#c9493a',
+  },
 ];

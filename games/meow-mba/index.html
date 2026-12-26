@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meow-mba Mentality</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A basketball shooting game starring Scout the cat. Swipe to shoot from the free throw line all the way out to full court.">
+<meta name="theme-color" content="#f7a14a">
+<meta property="og:title" content="Meow-mba Mentality">
+<meta property="og:description" content="A basketball shooting game starring Scout the cat.">
+<link rel="icon" href="../../shared/icon-192.png">
+<link rel="apple-touch-icon" href="../../shared/icon-192.png">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Scout on a basketball court, facing the hoop. Swipe up to shoot. On a keyboard, hold space and let go when the bar reaches the gold band."></canvas>
+<button id="pause" class="round" type="button" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<div id="live" aria-live="polite"></div>
+
+<section id="start" class="screen">
+  <h1>Meow-mba<br>Mentality</h1>
+  <p>Swipe up at the hoop and let go in the gold. Three misses and you're out.</p>
+  <canvas id="logo" aria-hidden="true"></canvas>
+  <button id="go" class="btn" type="button">Play</button>
+  <nav><a class="link" href="../../index.html">All Scout games</a><button class="round mute" type="button"></button></nav>
+</section>
+
+<section id="paused" class="screen dim" hidden>
+  <h2>Time-out</h2>
+  <p>Three swishes in a row start Mamba Mode: double points and a heart back.</p>
+  <button id="resume" class="btn" type="button">Keep shooting</button>
+  <button id="restart" class="btn plain" type="button">Start over</button>
+  <nav><a class="link" href="../../index.html">All Scout games</a><button class="round mute" type="button"></button></nav>
+</section>
+
+<section id="over" class="screen dim" hidden>
+  <h2 id="verdict"></h2>
+  <div id="total"></div>
+  <p id="tally"></p>
+  <button id="again" class="btn" type="button">Shoot again</button>
+  <nav><a class="link" href="../../index.html">All Scout games</a><button class="round mute" type="button"></button></nav>
+</section>
+<noscript>Meow-mba Mentality needs JavaScript to run.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
