@@ -2,6 +2,7 @@ import { drawHead } from '../../shared/scout.js';
 import * as save from '../../shared/save.js';
 import * as sound from '../../shared/sound.js';
 import { createRun, press, release, step } from './sim.js';
+import { check, fresh, LEVELS, levelUp, scarfFor } from './goals.js';
 import { animate, burst, createView, draw, follow, resize, tumble } from './render.js';
 
 const GAME = 'scout-shreds';
@@ -22,6 +23,8 @@ let crashAt = 0;
 let toastTimer = 0;
 let streak = 0;
 let hints = [];
+let ribbonHint = true;
+let progress = fresh(save.progress(GAME));
 
 const WHY = {
   rock: 'Rock 1, Scout 0.',
@@ -29,6 +32,7 @@ const WHY = {
   snowman: 'The snowman started it.',
   gap: 'It was a long way down.',
   cliff: 'So close to the other side.',
+  vacuum: 'Every cat\'s oldest enemy.',
   flip: 'Cats land on their feet. Usually.',
 };
 
@@ -50,6 +54,26 @@ function toast(text, seconds = 1) {
 function show(name) {
   for (const id of ['start', 'paused', 'over']) $(id).hidden = id !== name;
   $('hud').hidden = name !== null;
+  sound.music(name === null);
+}
+
+// The current goals, on the start, pause and score screens.
+function listGoals(id) {
+  const level = LEVELS[progress.level];
+  const box = $(id);
+  box.replaceChildren();
+  const head = document.createElement('h3');
+  head.textContent = level ? `Level ${progress.level + 1}` : 'Every goal done!';
+  box.append(head);
+  if (!level) return;
+  const ul = document.createElement('ul');
+  level.goals.forEach((goal, i) => {
+    const li = document.createElement('li');
+    li.textContent = goal.text;
+    if (progress.done[i]) li.className = 'done';
+    ul.append(li);
+  });
+  box.append(ul);
 }
 
 function begin() {
@@ -73,6 +97,7 @@ function pause() {
   if (mode !== 'play') return;
   mode = 'paused';
   release(run);
+  listGoals('pausedGoals');
   show('paused');
 }
 
@@ -85,6 +110,10 @@ function gameOver() {
   $('oMetres').textContent = run.metres;
   $('oTreats').textContent = run.treats;
   $('oFlips').textContent = run.flips;
+  const up = levelUp(progress);
+  save.setProgress(GAME, progress);
+  $('level').hidden = !up;
+  listGoals('overGoals');
   $('toast').classList.remove('on');
   show('over');
   const c = $('yell');
@@ -132,6 +161,19 @@ function react(e) {
       toast('Zoomies!', 1.4);
       burst(view, e.x, e.y, 16, '#b566f2');
       break;
+    case 'yarn':
+      sound.trick();
+      toast('Yarn caught +60');
+      burst(view, e.x, e.y - 20, 14, '#ff8fb5');
+      break;
+    case 'chase':
+      sound.noise(1.2, 200, 1400, 0.3);
+      toast('The vacuum is awake! Go!', 2);
+      break;
+    case 'escape':
+      sound.trick();
+      toast(e.how === 'cord' ? 'It ran out of cord! +150' : 'The vacuum fell in! +150', 1.8);
+      break;
     case 'smash':
       sound.bonk();
       burst(view, e.x, e.y - 20, 18, e.kind === 'snowman' ? '#fff' : '#8a5230', 240);
@@ -145,6 +187,7 @@ function react(e) {
       crashAt = clock;
       view.shake = 1;
       tumble(view, run);
+      sound.music(false);
       sound.yowl(1.1);
       if (!calm) navigator.vibrate?.(80);
       break;
@@ -156,8 +199,17 @@ function update(dt) {
     step(run, dt);
     for (const e of run.events) react(e);
     run.events.length = 0;
+    for (const goal of check(progress, run)) {
+      save.setProgress(GAME, progress);
+      sound.zoom();
+      toast(`Goal: ${goal.text}`, 2);
+    }
     if (run.ground === 'snow' && streak && !run.pickups.some((p) => !p.taken && p.x > run.x && p.x < run.x + 260)) streak = 0;
     if (hints.length && run.x > hints[0].x) toast(hints.shift().text, 1.8);
+    if (ribbonHint && run.rails.some((r) => r.x0 - run.x < 380)) {
+      ribbonHint = false;
+      toast('Leap onto the ribbon!', 1.8);
+    }
   } else if (mode === 'start') {
     // Attract mode: Scout glides down an empty slope behind the title.
     run.things = [];
@@ -165,6 +217,8 @@ function update(dt) {
     run.kickers = [];
     run.rails = [];
     run.pickups = [];
+    run.drops = [];
+    run.nextChase = run.nextYarn = Infinity;
     step(run, dt);
     run.events.length = 0;
   }
@@ -183,12 +237,14 @@ function frame(now) {
     spare -= STEP;
   }
   if (!run.dead) {
+    view.sit = mode === 'start' ? 0.44 : 0.6;
     follow(view, run, dt, false);
     if (run.ground === 'snow' && Math.random() < dt * 40) burst(view, run.x - 34, run.y - 10, 1, '#fff', 90);
     if (run.zoom && Math.random() < dt * 40) burst(view, run.x - 30, run.y - 40, 1, '#b566f2', 60);
   } else view.shake = Math.max(0, view.shake - dt * 2.4);
-  draw(ctx, view, run, dpr, clock, calm);
+  draw(ctx, view, run, dpr, clock, calm, scarfFor(progress));
   if (mode === 'play') {
+    sound.ride(Math.min(1, run.speed / 700), run.ground === 'snow');
     $('score').textContent = run.score;
     $('treats').textContent = run.treats;
   }
@@ -256,6 +312,7 @@ click('resume', resumeRun);
 click('mute', () => {
   save.setMuted(!save.muted());
   sound.wake();
+  sound.music(mode === 'play');
   drawMute();
 });
 document.addEventListener('visibilitychange', () => document.hidden && pause());
@@ -263,6 +320,8 @@ addEventListener('blur', pause);
 addEventListener('resize', fit);
 
 drawMute();
+listGoals('startGoals');
+view.sit = 0.44;
 fit();
 requestAnimationFrame(frame);
 

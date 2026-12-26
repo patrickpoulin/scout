@@ -4,20 +4,19 @@
 
 export const COAT = {
   ink: '#2e1c14',
-  brown: '#a87d56',
-  dark: '#4a3224',
-  crown: '#86654a',
-  orange: '#e8a05a',
-  peach: '#f3c794',
+  brown: '#9a8068',
+  dark: '#3f332c',
+  crown: '#7b6857',
+  orange: '#dfa873',
+  peach: '#f0dcc0',
   white: '#fffaf2',
   shade: '#e2d3c6',
-  ear: '#f0a39a',
-  nose: '#cf6f5c',
-  eye: '#b5cf4e',
+  ear: '#dfa49b',
+  nose: '#c86f5e',
+  eye: '#c3d07c',
   mouth: '#7c1f2b',
   tongue: '#f08b93',
   scarf: '#ff3f7f',
-  scarfDark: '#c81f5c',
 };
 
 const TAU = Math.PI * 2;
@@ -45,32 +44,51 @@ function ear(ctx, side) {
   ctx.save();
   ctx.scale(side, 1);
   ctx.beginPath();
-  ctx.moveTo(6, -22);
-  ctx.quadraticCurveTo(17, -40, 27, -46);
-  ctx.quadraticCurveTo(32, -30, 29, -6);
+  ctx.moveTo(5, -23);
+  ctx.quadraticCurveTo(16, -42, 28, -50);
+  ctx.quadraticCurveTo(34, -30, 29, -4);
   ctx.closePath();
   ctx.fillStyle = side > 0 ? COAT.brown : COAT.crown;
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = COAT.ink;
-  ctx.stroke();
+  ctx.save();
+  ctx.clip();
   ctx.beginPath();
-  ctx.moveTo(13, -23);
-  ctx.quadraticCurveTo(19, -34, 25, -38);
-  ctx.quadraticCurveTo(27, -26, 25, -14);
+  ctx.moveTo(12, -23);
+  ctx.quadraticCurveTo(19, -36, 26, -42);
+  ctx.quadraticCurveTo(30, -27, 27, -10);
   ctx.closePath();
   ctx.fillStyle = COAT.ear;
   ctx.fill();
+  // Pale fur along the inner edge.
+  ctx.beginPath();
+  ctx.moveTo(9, -20);
+  ctx.quadraticCurveTo(15, -32, 20, -36);
+  ctx.lineTo(18, -27);
+  ctx.lineTo(23, -28);
+  ctx.lineTo(18, -16);
+  ctx.closePath();
+  ctx.fillStyle = COAT.peach;
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.moveTo(5, -23);
+  ctx.quadraticCurveTo(16, -42, 28, -50);
+  ctx.quadraticCurveTo(34, -30, 29, -4);
+  ctx.closePath();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = COAT.ink;
+  ctx.stroke();
   ctx.restore();
 }
 
+// Wide at the eyes, narrowing to a small chin.
 function facePath(ctx, jaw) {
   ctx.beginPath();
   ctx.moveTo(0, -27);
-  ctx.bezierCurveTo(20, -28, 32, -15, 32, 2);
-  ctx.bezierCurveTo(32, 17 + jaw * 0.5, 17, 25 + jaw, 0, 25 + jaw);
-  ctx.bezierCurveTo(-17, 25 + jaw, -32, 17 + jaw * 0.5, -32, 2);
-  ctx.bezierCurveTo(-32, -15, -20, -28, 0, -27);
+  ctx.bezierCurveTo(19, -28, 31, -16, 31, -1);
+  ctx.bezierCurveTo(31, 14 + jaw * 0.4, 15, 27 + jaw, 0, 27 + jaw);
+  ctx.bezierCurveTo(-15, 27 + jaw, -31, 14 + jaw * 0.4, -31, -1);
+  ctx.bezierCurveTo(-31, -16, -19, -28, 0, -27);
   ctx.closePath();
 }
 
@@ -79,12 +97,33 @@ function eye(ctx, x, mood, look) {
     line(ctx, [x - 7, 0, x, mood === 'joy' ? -8 : 4, x + 7, 0], 3, COAT.ink);
     return;
   }
-  const wide = mood === 'yell' ? 1.12 : 1;
-  oval(ctx, x, -2, 9 * wide, 9.4 * wide, COAT.ink);
-  oval(ctx, x, -2, 7 * wide, 7.6 * wide, COAT.eye);
-  const slit = mood === 'yell' ? 2 : 4.4;
-  oval(ctx, x + look * 2, -2, slit, 6, COAT.ink);
-  oval(ctx, x + look * 2 + 2, -5, 1.9, 2.1, '#fff');
+  // Almond eyes, tilted up at the outer corners, with dark liner.
+  const yell = mood === 'yell';
+  const side = Math.sign(x);
+  ctx.save();
+  ctx.translate(x, -1);
+  ctx.rotate(side * -0.2);
+  const almond = (rx, up, down) => {
+    ctx.beginPath();
+    ctx.moveTo(-rx, 0.5);
+    ctx.bezierCurveTo(-rx * 0.6, -up, rx * 0.6, -up, rx, 0.5);
+    ctx.bezierCurveTo(rx * 0.6, down, -rx * 0.6, down, -rx, 0.5);
+    ctx.closePath();
+  };
+  const open = yell ? 1.12 : 1;
+  almond(10.4, 10.8 * open, 10 * open);
+  ctx.fillStyle = COAT.ink;
+  ctx.fill();
+  almond(8.2, 8 * open, 8.3 * open);
+  ctx.fillStyle = COAT.eye;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  oval(ctx, 0, -7, 9, 4.5, 'rgba(84, 104, 52, .45)');
+  ctx.restore();
+  oval(ctx, look * 1.8, 0.2, yell ? 1.7 : 3.7, 5.3, COAT.ink);
+  oval(ctx, look * 1.8 + 1.8, -2.4, 1.5, 1.7, '#fff');
+  ctx.restore();
 }
 
 export function drawHead(ctx, { mood = 'happy', look = 0.6 } = {}) {
@@ -101,28 +140,39 @@ export function drawHead(ctx, { mood = 'happy', look = 0.6 } = {}) {
   ctx.fill();
   ctx.save();
   ctx.clip();
-  // Tortie patches, dark crown and a pale blaze.
-  oval(ctx, -14, -24, 24, 15, COAT.crown, -0.2);
-  oval(ctx, 27, 8, 15, 20, COAT.orange, 0.25);
-  oval(ctx, 11, -21, 8, 11, COAT.orange, 0.3);
-  oval(ctx, -28, 14, 10, 12, COAT.orange, -0.3);
-  oval(ctx, -13, -2, 12, 12, COAT.peach);
-  oval(ctx, 13, -2, 12, 12, COAT.peach);
-  // Forehead M.
-  line(ctx, [-1, -28, 0, -20, 0, -15], 3.4, COAT.dark);
-  line(ctx, [-9, -27, -8, -20, -6, -16], 3.4, COAT.dark);
-  line(ctx, [8, -27, 8, -20, 6, -16], 3.4, COAT.dark);
-  line(ctx, [-18, -24, -17, -18, -14, -15], 3, COAT.dark);
-  line(ctx, [17, -24, 17, -18, 14, -15], 3, COAT.dark);
-  // Cheek stripes.
-  line(ctx, [-33, 2, -27, 5, -23, 4], 2.8, COAT.dark);
-  line(ctx, [-32, 10, -27, 13, -22, 11], 2.8, COAT.dark);
-  line(ctx, [33, 2, 27, 5, 23, 4], 2.8, COAT.dark);
-  line(ctx, [32, 10, 27, 13, 22, 11], 2.8, COAT.dark);
+  // Grey-brown crown, with buff patches that don't match from side to side.
+  oval(ctx, -17, -22, 22, 17, COAT.crown, -0.3);
+  oval(ctx, 25, 0, 13, 22, COAT.crown, 0.2);
+  oval(ctx, -25, 12, 14, 13, COAT.orange, -0.5);
+  oval(ctx, 22, 19, 12, 8, COAT.orange, -0.6);
+  oval(ctx, 9, -20, 5.5, 9, COAT.orange, 0.25);
+  oval(ctx, -5, -17, 3.6, 8, COAT.orange, -0.1);
+  // Cream around the eyes, and a tan bridge down to the nose.
+  oval(ctx, -12, -4, 11, 10, COAT.peach, 0.2);
+  oval(ctx, 12, -4, 11, 10, COAT.peach, -0.2);
+  ctx.beginPath();
+  ctx.moveTo(-4, -18);
+  ctx.quadraticCurveTo(-3, -4, -6.5, 8);
+  ctx.lineTo(6.5, 8);
+  ctx.quadraticCurveTo(3, -4, 4, -18);
+  ctx.closePath();
+  ctx.fillStyle = '#c69468';
+  ctx.fill();
+  // Forehead M, thin like Scout's.
+  line(ctx, [0, -28, 0.5, -22, 0, -17], 2.4, COAT.dark);
+  line(ctx, [-7, -28, -7.5, -21, -5, -15], 2.6, COAT.dark);
+  line(ctx, [6, -28, 7, -21, 5, -15], 2.6, COAT.dark);
+  line(ctx, [-14, -26, -14.500, -18, -12, -14], 2.6, COAT.dark);
+  line(ctx, [13, -26, 14.500, -18, 12, -14], 2.6, COAT.dark);
+  // Eyeliner that runs back across the cheeks.
+  line(ctx, [-21, -1, -26, 0, -32, -3], 2.6, COAT.dark);
+  line(ctx, [21, -1, 26, 0, 32, -3], 2.6, COAT.dark);
+  line(ctx, [-19, 9, -24, 11, -30, 8], 2.4, COAT.dark);
+  line(ctx, [19, 9, 24, 11, 30, 8], 2.4, COAT.dark);
   // White muzzle and chin.
-  oval(ctx, 0, 23 + jaw, 18, 12, COAT.white);
-  oval(ctx, -8, 13, 11, 9, COAT.white);
-  oval(ctx, 8, 13, 11, 9, COAT.white);
+  oval(ctx, 0, 24 + jaw, 17, 12, COAT.white);
+  oval(ctx, -7.5, 13.5, 10, 8, COAT.white, 0.25);
+  oval(ctx, 7.5, 13.5, 10, 8, COAT.white, -0.25);
   if (yell) {
     ctx.fillStyle = COAT.white;
     ctx.fillRect(-15, 13, 30, 24);
@@ -133,8 +183,8 @@ export function drawHead(ctx, { mood = 'happy', look = 0.6 } = {}) {
   ctx.strokeStyle = COAT.ink;
   ctx.stroke();
 
-  eye(ctx, -13, mood, look);
-  eye(ctx, 13, mood, look);
+  eye(ctx, -12.5, mood, look);
+  eye(ctx, 12.5, mood, look);
 
   if (yell) {
     const mouth = () => {
@@ -222,7 +272,7 @@ export function drawTail(ctx, x, y, t, lift = 0) {
   whole(17, COAT.ink);
   whole(12, COAT.brown);
   ctx.lineCap = 'butt';
-  for (const [a, b] of [[0.3, 0.4], [0.52, 0.62], [0.74, 0.83]]) {
+  for (const [a, b] of [[0.2, 0.28], [0.38, 0.47], [0.57, 0.67], [0.77, 0.87]]) {
     const [ax, ay] = at(a);
     const [bx, by] = at(b);
     line(ctx, [ax, ay, bx, by], 12, COAT.dark);
@@ -234,16 +284,16 @@ export function drawTail(ctx, x, y, t, lift = 0) {
 function limb(ctx, x0, y0, x1, y1, color, paw = 7.5) {
   line(ctx, [x0, y0, x1, y1], 16, COAT.ink);
   line(ctx, [x0, y0, x1, y1], 11, color);
-  // Dark bracelet above each white mitten.
-  const a = 0.52;
-  const b = 0.66;
+  // Dark bars above each white mitten.
   ctx.lineCap = 'butt';
-  line(
-    ctx,
-    [x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b],
-    11,
-    COAT.dark,
-  );
+  for (const [a, b] of [[0.3, 0.4], [0.54, 0.66]]) {
+    line(
+      ctx,
+      [x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b],
+      11,
+      COAT.dark,
+    );
+  }
   ctx.lineCap = 'round';
   oval(ctx, x1, y1, paw, paw, COAT.white);
   ctx.lineWidth = 2.6;
@@ -273,7 +323,7 @@ export function drawBoard(ctx) {
 }
 
 // crouch 0..1, air 0..1 (arms fly up), t in seconds, wind = scarf stretch.
-export function drawRider(ctx, { mood = 'happy', crouch = 0, air = 0, t = 0, board = true, wind = 1 } = {}) {
+export function drawRider(ctx, { mood = 'happy', crouch = 0, air = 0, t = 0, board = true, wind = 1, scarf = COAT.scarf, tail = true } = {}) {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -304,12 +354,24 @@ export function drawRider(ctx, { mood = 'happy', crouch = 0, air = 0, t = 0, boa
   ctx.fill();
   ctx.save();
   ctx.clip();
-  oval(ctx, -20, -26 + dip, 13, 14, COAT.orange);
-  oval(ctx, 22, -36 + dip, 12, 16, COAT.orange);
-  oval(ctx, 9, -40 + dip, 11, 25, COAT.white, 0.08);
-  line(ctx, [-27, -46 + dip, -18, -46 + dip, -11, -42 + dip], 4, COAT.dark);
-  line(ctx, [-29, -36 + dip, -20, -37 + dip, -11, -32 + dip], 4, COAT.dark);
-  line(ctx, [-29, -25 + dip, -20, -27 + dip, -12, -22 + dip], 4, COAT.dark);
+  oval(ctx, -22, -40 + dip, 13, 22, COAT.crown);
+  oval(ctx, -13, -26 + dip, 9, 11, COAT.orange, 0.3);
+  oval(ctx, 23, -33 + dip, 11, 13, COAT.orange);
+  line(ctx, [-28, -47 + dip, -19, -48 + dip, -10, -44 + dip], 3.6, COAT.dark);
+  line(ctx, [-30, -37 + dip, -21, -39 + dip, -13, -36 + dip], 3.6, COAT.dark);
+  line(ctx, [-30, -27 + dip, -23, -29 + dip, -17, -25 + dip], 3.6, COAT.dark);
+  line(ctx, [28, -47 + dip, 22, -48 + dip, 18, -45 + dip], 3.6, COAT.dark);
+  // Big white bib, scruffy at the bottom.
+  ctx.beginPath();
+  ctx.moveTo(-7 + lean, -64 + dip);
+  ctx.bezierCurveTo(-9, -48 + dip, -5, -36 + dip, 0, -25 + dip);
+  ctx.lineTo(4, -29 + dip);
+  ctx.lineTo(8, -21 + dip);
+  ctx.lineTo(12, -28 + dip);
+  ctx.bezierCurveTo(20, -38 + dip, 21, -50 + dip, 16 + lean, -64 + dip);
+  ctx.closePath();
+  ctx.fillStyle = COAT.white;
+  ctx.fill();
   ctx.restore();
   body();
   ctx.lineWidth = 3;
@@ -324,19 +386,22 @@ export function drawRider(ctx, { mood = 'happy', crouch = 0, air = 0, t = 0, boa
   const nx = -6 + lean;
   const ny = -61 + dip;
   const len = 26 + wind * 20;
-  ctx.beginPath();
-  ctx.moveTo(nx, ny - 4);
-  ctx.bezierCurveTo(nx - len * 0.4, ny - 12 + f, nx - len * 0.7, ny + 4 - f, nx - len, ny - 7 + f);
-  ctx.lineTo(nx - len + 3, ny + 5 + f);
-  ctx.bezierCurveTo(nx - len * 0.6, ny + 13 - f, nx - len * 0.4, ny + f, nx, ny + 6);
-  ctx.closePath();
-  ctx.fillStyle = COAT.scarf;
-  ctx.fill();
-  ctx.lineWidth = 2.6;
-  ctx.strokeStyle = COAT.ink;
-  ctx.stroke();
+  // A game that draws its own trailing scarf passes tail: false.
+  if (tail) {
+    ctx.beginPath();
+    ctx.moveTo(nx, ny - 4);
+    ctx.bezierCurveTo(nx - len * 0.4, ny - 12 + f, nx - len * 0.7, ny + 4 - f, nx - len, ny - 7 + f);
+    ctx.lineTo(nx - len + 3, ny + 5 + f);
+    ctx.bezierCurveTo(nx - len * 0.6, ny + 13 - f, nx - len * 0.4, ny + f, nx, ny + 6);
+    ctx.closePath();
+    ctx.fillStyle = scarf;
+    ctx.fill();
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = COAT.ink;
+    ctx.stroke();
+  }
   line(ctx, [-14 + lean, -61 + dip, 2 + lean, -53 + dip, 17 + lean, -61 + dip], 13, COAT.ink);
-  line(ctx, [-14 + lean, -61 + dip, 2 + lean, -53 + dip, 17 + lean, -61 + dip], 8, COAT.scarf);
+  line(ctx, [-14 + lean, -61 + dip, 2 + lean, -53 + dip, 17 + lean, -61 + dip], 8, scarf);
 
   ctx.translate(5 + lean, -84 + dip);
   ctx.rotate(0.06 - air * 0.12);

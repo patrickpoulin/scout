@@ -3,7 +3,7 @@ export const GAMES = [
   {
     title: 'Scout Shreds',
     href: 'games/scout-shreds/index.html',
-    blurb: 'Leap crevasses, grind giant books and backflip down an endless mountain.',
+    blurb: 'Backflip down an endless mountain, grind ribbons, catch runaway yarn and outrun the vacuum.',
     color: '#2f5bea',
     foil: '#ffd23f',
   },

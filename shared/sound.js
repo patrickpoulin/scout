@@ -103,3 +103,88 @@ export function yowl(length = 1) {
     o.stop(t + length + 0.05);
   }
 }
+
+// --- Calm background music and wind, made up as it plays ----------------------
+
+let band = null;
+
+function makeBand() {
+  const out = ctx.createGain();
+  out.gain.value = 0;
+  out.connect(ctx.destination);
+  // A soft echo for the plucked notes.
+  const echo = ctx.createDelay(1);
+  const back = ctx.createGain();
+  echo.delayTime.value = 0.42;
+  back.gain.value = 0.38;
+  echo.connect(back).connect(echo);
+  echo.connect(out);
+
+  const hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const data = hiss.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const wind = ctx.createBufferSource();
+  wind.buffer = hiss;
+  wind.loop = true;
+  const tone = ctx.createBiquadFilter();
+  tone.type = 'bandpass';
+  tone.Q.value = 0.6;
+  tone.frequency.value = 400;
+  const windGain = ctx.createGain();
+  windGain.gain.value = 0;
+  wind.connect(tone).connect(windGain).connect(out);
+  wind.start();
+  return { out, echo, tone, windGain, next: 0, beat: 0, timer: 0 };
+}
+
+const CHORDS = [[146.8, 220, 370], [123.5, 185, 293.7], [98, 196, 293.7], [110, 220, 329.6]];
+const NOTES = [293.7, 329.6, 370, 440, 493.9, 587.3, 659.3, 740];
+const BEAT = 0.42;
+
+function voice(freq, at, length, gain, type, attack, target) {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.linearRampToValueAtTime(gain, at + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  o.connect(g);
+  for (const t of target) g.connect(t);
+  o.start(at);
+  o.stop(at + length + 0.05);
+}
+
+function playAhead() {
+  if (!ctx || ctx.state !== 'running') return;
+  if (band.next < ctx.currentTime) band.next = ctx.currentTime + 0.05;
+  while (band.next < ctx.currentTime + 0.6) {
+    const bar = Math.floor(band.beat / 8);
+    if (band.beat % 8 === 0) {
+      for (const f of CHORDS[bar % 4]) voice(f, band.next, BEAT * 9, 0.05, 'triangle', 1, [band.out]);
+    }
+    if (Math.random() < (band.beat % 2 ? 0.28 : 0.55)) {
+      const n = NOTES[Math.floor(Math.random() * NOTES.length)];
+      voice(n, band.next, 1.1, 0.055, 'sine', 0.012, [band.out, band.echo]);
+    }
+    band.next += BEAT;
+    band.beat++;
+  }
+}
+
+export function music(on) {
+  if (!ctx) return;
+  band ||= makeBand();
+  clearInterval(band.timer);
+  band.timer = on ? setInterval(playAhead, 200) : 0;
+  const level = on && !muted() ? 0.75 : 0;
+  band.out.gain.setTargetAtTime(level, ctx.currentTime, on ? 0.5 : 0.15);
+}
+
+// speed is 0..1. On snow the hiss is brighter, like an edge carving.
+export function ride(speed, onSnow) {
+  if (!band || !ctx) return;
+  const t = ctx.currentTime;
+  band.windGain.gain.setTargetAtTime(0.03 + speed * 0.09, t, 0.15);
+  band.tone.frequency.setTargetAtTime((onSnow ? 900 : 320) + speed * 900, t, 0.1);
+}
