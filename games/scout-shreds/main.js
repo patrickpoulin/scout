@@ -24,6 +24,7 @@ let toastTimer = 0;
 let streak = 0;
 let hints = [];
 let ribbonHint = true;
+let sending = -9; // when the last full send began, so its message isn't replaced straight away
 let progress = fresh(save.progress(GAME));
 
 const WHY = {
@@ -83,6 +84,7 @@ function begin() {
   fit();
   mode = 'play';
   streak = 0;
+  sending = -9;
   // The course always opens with a rock to leap, then a ramp to flip from.
   const first = run.things[0].x;
   hints = [
@@ -154,12 +156,19 @@ function react(e) {
       toast(`${e.name} +${e.points}`);
       break;
     case 'combo':
-      toast(`${e.chain} trick combo +${e.bonus}`, 1.3);
+      toast(run.t - sending < 0.1 ? `Full send! ${e.chain} trick combo` : `${e.chain} trick combo +${e.bonus}`, 1.4);
       break;
     case 'zoom':
       sound.zoom();
       toast('Zoomies!', 1.4);
       burst(view, e.x, e.y, 16, '#b566f2');
+      break;
+    case 'send':
+      sound.zoom();
+      sound.noise(0.7, 400, 2600, 0.22);
+      view.shake = 0.5;
+      sending = run.t;
+      toast('Full send!', 1.4);
       break;
     case 'yarn':
       sound.trick();
@@ -240,6 +249,7 @@ function frame(now) {
     view.sit = mode === 'start' ? 0.44 : 0.6;
     follow(view, run, dt, false);
     if (run.ground === 'snow' && Math.random() < dt * 40) burst(view, run.x - 34, run.y - 10, 1, '#fff', 90);
+    if (run.send && Math.random() < dt * 60) burst(view, run.x - 34, run.y - 12, 1, '#ffb347', 130);
     if (run.zoom && Math.random() < dt * 40) burst(view, run.x - 30, run.y - 40, 1, '#b566f2', 60);
   } else view.shake = Math.max(0, view.shake - dt * 2.4);
   draw(ctx, view, run, dpr, clock, calm, scarfFor(progress));

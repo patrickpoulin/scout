@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRun, step, press, release, snowY, TUNE } from '../games/scout-shreds/sim.js';
+import { createRun, step, press, release, snowY, speedAt, TUNE } from '../games/scout-shreds/sim.js';
 
 const DT = 1 / 60;
 
@@ -118,7 +118,7 @@ test('landing a flip makes Scout faster and grows the scarf', () => {
 test('the vacuum gives up if Scout keeps moving, and catches a stalled Scout', () => {
   const chase = (speed) => {
     const run = createRun(9);
-    Object.assign(run, { cursor: 1e9, x: TUNE.chaseEvery * 0.6 });
+    Object.assign(run, { cursor: 1e9, x: TUNE.firstChase });
     for (let i = 0; i < 60 * 25 && !run.dead && !run.escapes; i++) {
       Object.assign(run, { things: [], gaps: [], kickers: [], rails: [], drops: [] });
       if (speed) run.x -= run.speed * speed * DT;
@@ -129,4 +129,43 @@ test('the vacuum gives up if Scout keeps moving, and catches a stalled Scout', (
   };
   assert.equal(chase(0).escapes, 1);
   assert.equal(chase(0.3).dead, 'vacuum');
+});
+
+for (const [name, boost] of [['a cruising', 0], ['a fast', 1.5]]) test(`the first chase comes early and is seen by ${name} rider`, () => {
+  const run = survives(4, 100);
+  let seen = 0;
+  let met = 0;
+  for (let i = 0; i < 60 * 30 && !run.dead; i++) {
+    Object.assign(run, { things: [], gaps: [], kickers: [], rails: [], drops: [] });
+    if (run.ground === 'snow') run.y = snowY(run, run.x);
+    if (boost) run.speed = speedAt(run.x) * boost;
+    step(run, DT);
+    if (run.vacuum?.state !== 'chase') continue;
+    met ||= run.metres;
+    // A phone shows about 290 units behind Scout during a chase.
+    if (run.x - run.vacuum.x < 290) seen += DT;
+  }
+  assert.ok(met && met <= 155, `first met at ${met} m`);
+  assert.ok(seen > 6, `only on screen for ${seen.toFixed(1)} s`);
+});
+
+test('a combo landing is a full send that smashes rocks, and a single flip is not', () => {
+  const landing = (chain) => {
+    const run = createRun(3);
+    Object.assign(run, { things: [], chain });
+    press(run);
+    for (let i = 0; i < 120 && !run.flips; i++) {
+      if (Math.abs(run.turn) > 5.2) release(run);
+      step(run, DT);
+    }
+    return run;
+  };
+  assert.equal(landing(0).sends, 0);
+  const run = landing(1);
+  assert.equal(run.sends, 1);
+  assert.ok(run.speed > TUNE.startSpeed * 1.45);
+  run.things = [{ x: run.x + 120, y: snowY(run, run.x + 120), w: 46, h: 34, kind: 'rock', hit: false }];
+  for (let i = 0; i < 30; i++) step(run, DT);
+  assert.equal(run.dead, null);
+  assert.equal(run.smashed, 1);
 });

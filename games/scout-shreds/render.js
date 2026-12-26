@@ -36,11 +36,11 @@ function setZoom(view, zoom) {
 }
 
 export function follow(view, run, dt, snap) {
-  // Pull back in big air, and look behind when something is chasing.
+  // Pull back in big air and at high speed, and look behind when something is chasing.
   const height = Math.max(0, baseY(run, run.x) - run.y - 130);
-  const zoom = 1 + Math.min(0.3, height / 900);
+  const zoom = 1 + Math.min(0.34, Math.max(height / 900, (run.speed - 520) / 1300, 0));
   setZoom(view, view.zoom + (zoom - view.zoom) * Math.min(1, dt * 2.5));
-  const lead = run.vacuum?.state === 'chase' ? 0.4 : 0.27;
+  const lead = run.vacuum?.state === 'chase' ? 0.46 : 0.27;
   view.lead += (lead - view.lead) * Math.min(1, dt * 1.6);
   view.x = run.x - Math.min(view.w * view.lead, 460);
   const goal = run.y * 0.5 + baseY(run, run.x + 60) * 0.5 - view.h * view.sit;
@@ -553,6 +553,24 @@ function drawScarf(ctx, view, run, t, color) {
   }
 }
 
+// Wind streaks during a full send.
+function drawStreaks(ctx, w, h, t, strength) {
+  ctx.strokeStyle = '#fff';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 16; i++) {
+    const len = 90 + hash(i) * 190;
+    const x = w + len - ((t * (1500 + hash(i + 3) * 900) + hash(i + 8) * 2000) % (w + len * 2));
+    const y = h * (0.2 + hash(i + 30) * 0.62);
+    ctx.globalAlpha = strength * (0.2 + hash(i + 60) * 0.4);
+    ctx.lineWidth = 2 + hash(i + 90) * 3;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + len, y + len * 0.32);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
 export function draw(ctx, view, run, dpr, t, calm, scarf) {
   const p = paletteAt((run.x / DAY_LENGTH) % TIMES.length);
   // The backdrop ignores the zoom, so far mountains stay still in big air.
@@ -611,18 +629,21 @@ export function draw(ctx, view, run, dpr, t, calm, scarf) {
     cat(o.x, o.y, o.a, { mood: 'yell', air: 1, t, board: false });
   } else {
     const turning = Math.abs(run.turn) > 0.7 && !run.ground;
-    const glow = run.zoom && (run.zoom > 1 || Math.sin(t * 24) > 0);
+    // The glow means Scout can smash things. It flickers just before it runs out.
+    const power = Math.max(run.zoom, run.send);
+    const glow = power && (power > 0.8 || Math.sin(t * 24) > 0);
     if (glow) {
       ctx.globalAlpha = 0.45;
-      disc(ctx, run.x, run.y - 44, 66, '#c98bff', 0);
+      disc(ctx, run.x, run.y - 44, 70, run.send ? '#ff9a3c' : '#c98bff', 0);
       ctx.globalAlpha = 1;
     }
     drawScarf(ctx, view, run, t, scarf);
-    const mood = run.zoom ? 'yell' : turning || run.ground === 'rail' ? 'joy' : 'happy';
+    const mood = run.zoom || run.send ? 'yell' : turning || run.ground === 'rail' ? 'joy' : 'happy';
     cat(run.x, run.y + 1, run.angle, { mood, crouch: view.crouch, air: view.air, t });
   }
   ctx.restore();
   ctx.setTransform(still, 0, 0, still, 0, 0);
+  if (run.send && !calm && !run.dead) drawStreaks(ctx, farW, farH, t, Math.min(1, run.send));
   drawFront(ctx, farW, farH, view.x, p);
   if (p.tintA > 0.005) {
     ctx.globalAlpha = p.tintA;
