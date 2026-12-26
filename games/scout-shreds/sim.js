@@ -11,7 +11,7 @@ export const TUNE = {
   settle: 0.55, // how quickly speed drifts back to cruising, per second
   slowest: 0.84, // speed limits, as a share of cruising speed
   fastest: 1.6,
-  flipBoost: 85, // speed gained per flip landed
+  flipBoost: 130, // speed gained per flip landed
   flipSpeed: 8.8, // radians per second while holding
   holdDelay: 0.17, // a tap shorter than this never starts a flip
   coyote: 0.09, // still allowed to leap this long after leaving an edge
@@ -19,9 +19,16 @@ export const TUNE = {
   crashTilt: 1.15, // radians away from the slope that count as a wipeout
   zoomTime: 4.5,
   flowTime: 7, // seconds for a full scarf to shrink away
-  chaseEvery: 15000, // distance between vacuum chases
-  chaseTime: 15, // seconds until the vacuum runs out of cord
-  chaseGap: 560, // head start
+  sendTime: 2, // seconds of full send for a big landing, plus sendExtra per trick in the combo
+  sendExtra: 0.6,
+  sendSpeed: 1.75, // share of cruising speed during a full send
+  sendLimit: 2.1,
+  firstChase: 4500, // 150 metres in, so nearly every run meets the vacuum
+  chaseEvery: 9000, // distance between later chases
+  chaseTime: 13, // seconds until the vacuum runs out of cord
+  chaseGap: 430, // head start
+  chaseEntry: 4, // seconds at the start when nothing can shake it off
+  chaseNear: 215, // the vacuum hangs back about this far, in view, until Scout slows down
   unitsPerMetre: 30,
 };
 
@@ -45,6 +52,8 @@ export function createRun(seed = Date.now()) {
     held: 0,
     buffered: 0,
     zoom: 0,
+    send: 0, // seconds of full send left: very fast, smashes obstacles
+    sends: 0,
     score: 0,
     treats: 0,
     flips: 0,
@@ -72,7 +81,7 @@ export function createRun(seed = Date.now()) {
     drops: [], // cliffs still near the camera
     sunk: 0, // height lost to cliffs further back
     vacuum: null,
-    nextChase: TUNE.chaseEvery * 0.6,
+    nextChase: TUNE.firstChase,
     nextYarn: 2600,
     cursor: 1000,
     placed: 0,
@@ -333,6 +342,17 @@ function trick(run, name, points) {
   say(run, 'trick', { name, points });
 }
 
+// A combo, a double flip or a full scarf turns a landing into a full send.
+function fullSend(run) {
+  run.send = Math.min(5, Math.max(run.send, TUNE.sendTime + TUNE.sendExtra * run.chain));
+  run.speed = Math.max(run.speed, speedAt(run.x) * 1.5);
+  run.flow = 1;
+  run.sends++;
+  say(run, 'send');
+}
+
+const topSpeed = (run) => speedAt(run.x) * (run.send ? TUNE.sendLimit : TUNE.fastest);
+
 function die(run, why) {
   run.dead = why;
   run.ground = null;
@@ -358,10 +378,11 @@ function land(run, y, slope, on, rail) {
       run.score += 25;
       say(run, 'trick', { name: 'Purrfect landing', points: 25 });
     }
+    if (flips > 1 || run.chain > 1 || (run.flow >= 0.95 && !run.send)) fullSend(run);
   }
   run.ground = on;
   run.rail = rail;
-  run.speed = Math.min(run.speed, speedAt(run.x) * TUNE.fastest);
+  run.speed = Math.min(run.speed, topSpeed(run));
   run.vy = slope * run.speed;
   run.angle = target;
   run.turn = 0;
@@ -379,14 +400,20 @@ export function step(run, dt) {
   const wasZoom = run.zoom > 0;
   run.zoom = Math.max(0, run.zoom - dt);
   if (wasZoom && !run.zoom) say(run, 'zoomEnd');
-  run.flow = Math.max(0, run.flow - dt / TUNE.flowTime);
+  if (!run.send) run.flow = Math.max(0, run.flow - dt / TUNE.flowTime);
+  if (run.send) {
+    run.send = Math.max(0, run.send - dt);
+    if (!run.send) run.flow = 0.3; // the scarf is spent, so the next send has to be earned
+  }
   // Momentum: slopes speed Scout up or down, then speed drifts back to cruising.
   // A long scarf and the zoomies both raise the cruising speed.
   const cruise = speedAt(run.x);
-  const want = cruise * (1 + 0.14 * run.flow + (run.zoom ? 0.32 : 0));
+  const want = cruise * (run.send ? TUNE.sendSpeed : 1 + 0.14 * run.flow + (run.zoom ? 0.32 : 0));
   if (run.ground) run.speed += (Math.tan(run.angle) - 0.36) * TUNE.hillPull * dt;
-  run.speed += (want - run.speed) * Math.min(1, dt * (run.zoom ? 2.5 : TUNE.settle));
-  run.speed = Math.max(cruise * TUNE.slowest, Math.min(cruise * TUNE.fastest, run.speed));
+  run.speed += (want - run.speed) * Math.min(1, dt * (run.zoom || run.send ? 2.5 : TUNE.settle));
+  // A send fades out rather than stopping dead: still fast, but no longer able to smash rocks.
+  const cap = run.speed > cruise * TUNE.fastest && !run.send ? run.speed : topSpeed(run);
+  run.speed = Math.max(cruise * TUNE.slowest, Math.min(cap, run.speed));
 
   const prevX = run.x;
   const prevY = run.y;
@@ -468,7 +495,7 @@ export function step(run, dt) {
   for (const o of run.things) {
     if (o.hit || Math.abs(o.x - run.x) > o.w / 2 + 12 || run.y < o.y - o.h + 8) continue;
     o.hit = true;
-    if (run.zoom) {
+    if (run.zoom || run.send) {
       run.score += 20;
       run.smashed++;
       say(run, 'smash', { x: o.x, y: o.y, kind: o.kind });
@@ -534,11 +561,21 @@ function vacuumStep(run, dt) {
   if (!v) return false;
   v.t += dt;
   if (v.state === 'chase') {
-    v.x += (speedAt(run.x) + 26) * dt;
+    // It charges into view however fast Scout is going, then hangs there. Only a full send leaves it behind. Closer than that, it gains while Scout is slower than cruising and drops back while Scout is faster.
+    const gap = run.x - v.x;
+    const cruise = speedAt(run.x);
+    const rush = Math.min(cruise * (run.send ? 1.5 : 3), run.speed + (gap - TUNE.chaseNear) * 1.6);
+    const creep = run.speed + Math.max(-60, Math.min(40, (cruise - run.speed) * 0.35));
+    v.x += (gap > TUNE.chaseNear ? Math.max(rush, cruise) : creep) * dt;
+    if (v.t < TUNE.chaseEntry) {
+      const u = v.t / TUNE.chaseEntry;
+      v.x = Math.max(v.x, run.x - TUNE.chaseGap + (TUNE.chaseGap - TUNE.chaseNear) * Math.min(1, u * 2));
+    }
     v.x = Math.max(v.x, run.x - TUNE.chaseGap * 1.5);
     const g = run.gaps.find((q) => v.x > q.x0 && v.x < q.x1);
     v.y = baseY(run, v.x);
-    if (g?.big && v.x > (g.x0 + g.x1) / 2) escape(run, 'fell');
+    // It hops the first few seconds of crevasses, so it can't vanish as soon as it arrives.
+    if (g?.big && v.t > 5 && v.x > (g.x0 + g.x1) / 2) escape(run, 'fell');
     else if (v.t > TUNE.chaseTime) escape(run, 'cord');
     else if (v.x > run.x - 62 && Math.abs(run.y - v.y) < 95) {
       die(run, 'vacuum');

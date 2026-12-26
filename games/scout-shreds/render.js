@@ -36,11 +36,11 @@ function setZoom(view, zoom) {
 }
 
 export function follow(view, run, dt, snap) {
-  // Pull back in big air, and look behind when something is chasing.
+  // Pull back in big air and at high speed, and look behind when something is chasing.
   const height = Math.max(0, baseY(run, run.x) - run.y - 130);
-  const zoom = 1 + Math.min(0.3, height / 900);
+  const zoom = 1 + Math.min(0.34, Math.max(height / 900, (run.speed - 520) / 1300, 0));
   setZoom(view, view.zoom + (zoom - view.zoom) * Math.min(1, dt * 2.5));
-  const lead = run.vacuum?.state === 'chase' ? 0.4 : 0.27;
+  const lead = run.vacuum?.state === 'chase' ? 0.46 : 0.27;
   view.lead += (lead - view.lead) * Math.min(1, dt * 1.6);
   view.x = run.x - Math.min(view.w * view.lead, 460);
   const goal = run.y * 0.5 + baseY(run, run.x + 60) * 0.5 - view.h * view.sit;
@@ -222,28 +222,73 @@ export function drawFlower(ctx, x, y, s, t) {
   ctx.restore();
 }
 
-// A row of giant books laid end to end: Scout's grind rail.
+// Giant hardbacks laid end to end: Scout's grind rail. Some show a titled spine, others show their pages.
+const TITLES = ['The Great Catsby', 'Moby Lick', 'Purride & Prejudice', 'War and Fleece', 'Great Expectorations'];
+const THICK = 42;
+
+function spineSide(ctx, w, cover, foil, title) {
+  rounded(ctx, 0, 0, w, THICK, 7, cover);
+  // Light along the top and shade underneath make the spine look rounded.
+  ctx.fillStyle = 'rgba(255, 255, 255, .22)';
+  ctx.fillRect(4, 5, w - 8, 7);
+  ctx.fillStyle = 'rgba(0, 0, 0, .2)';
+  ctx.fillRect(3, THICK - 11, w - 6, 9);
+  ctx.fillStyle = foil;
+  for (const x of [12, 19, w - 15, w - 22]) ctx.fillRect(x, 2, 3, THICK - 4);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = "400 21px 'Bowlby One', 'Arial Black', sans-serif";
+  ctx.fillText(title, w / 2, THICK / 2 + 1, w - 60);
+}
+
+function pageSide(ctx, w, cover, foil) {
+  // Paper block, set in from the covers.
+  rounded(ctx, 8, 5, w - 15, THICK - 10, 2, '#f6ead0', 2.5);
+  ctx.beginPath();
+  for (let y = 12; y < THICK - 8; y += 5) {
+    ctx.moveTo(20, y);
+    ctx.lineTo(w - 10, y);
+  }
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = '#cdb893';
+  ctx.stroke();
+  // Two boards joined by a rounded spine at the left.
+  rounded(ctx, 6, 0, w - 7, 9, 3, cover, 2.5);
+  rounded(ctx, 6, THICK - 9, w - 7, 9, 3, cover, 2.5);
+  rounded(ctx, 0, 0, 17, THICK, [9, 3, 3, 9], cover);
+  ctx.fillStyle = foil;
+  ctx.fillRect(2, 11, 13, 3);
+  ctx.fillRect(2, THICK - 14, 13, 3);
+  // Bookmark hanging out of the pages.
+  ctx.beginPath();
+  for (const [x, y] of [[w - 44, 22], [w - 33, 22], [w - 33, 63], [w - 38.5, 56], [w - 44, 63]]) ctx.lineTo(x, y);
+  ctx.closePath();
+  ctx.fillStyle = COAT.scarf;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+}
+
 function drawBooks(ctx, r) {
   const len = Math.hypot(r.x1 - r.x0, r.y1 - r.y0);
+  const n = Math.max(2, Math.round(len / 230));
+  const w = len / n;
   ctx.save();
   ctx.translate(r.x0, r.y0);
   ctx.rotate(Math.atan2(r.y1 - r.y0, r.x1 - r.x0));
-  const n = Math.max(2, Math.round(len / 150));
-  const w = len / n;
   for (let i = 0; i < n; i++) {
-    const [cover, foil] = BOOKS[(r.hue + i) % BOOKS.length];
-    const x = i * w;
-    rounded(ctx, x + 1, 0, w - 2, 27, 4, cover);
-    ctx.fillStyle = foil;
-    ctx.fillRect(x + 11, 2, 4, 23);
-    ctx.fillRect(x + w - 16, 2, 4, 23);
-    ctx.fillRect(x + 28, 9, w * 0.4, 4);
-    ctx.fillRect(x + 28, 16, w * 0.24, 3);
+    const k = r.hue + i;
+    const [cover, foil] = BOOKS[k % BOOKS.length];
+    if (k % 2) pageSide(ctx, w - 3, cover, foil);
+    else spineSide(ctx, w - 3, cover, foil, TITLES[k % TITLES.length]);
+    // A dusting of snow on top.
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.roundRect(8, -4, w - 20, 6, 3);
+    ctx.fill();
+    ctx.translate(w, 0);
   }
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.roundRect(4, -4, len - 8, 7, 3.5);
-  ctx.fill();
   ctx.restore();
 }
 
@@ -508,6 +553,24 @@ function drawScarf(ctx, view, run, t, color) {
   }
 }
 
+// Wind streaks during a full send.
+function drawStreaks(ctx, w, h, t, strength) {
+  ctx.strokeStyle = '#fff';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 16; i++) {
+    const len = 90 + hash(i) * 190;
+    const x = w + len - ((t * (1500 + hash(i + 3) * 900) + hash(i + 8) * 2000) % (w + len * 2));
+    const y = h * (0.2 + hash(i + 30) * 0.62);
+    ctx.globalAlpha = strength * (0.2 + hash(i + 60) * 0.4);
+    ctx.lineWidth = 2 + hash(i + 90) * 3;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + len, y + len * 0.32);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
 export function draw(ctx, view, run, dpr, t, calm, scarf) {
   const p = paletteAt((run.x / DAY_LENGTH) % TIMES.length);
   // The backdrop ignores the zoom, so far mountains stay still in big air.
@@ -566,18 +629,21 @@ export function draw(ctx, view, run, dpr, t, calm, scarf) {
     cat(o.x, o.y, o.a, { mood: 'yell', air: 1, t, board: false });
   } else {
     const turning = Math.abs(run.turn) > 0.7 && !run.ground;
-    const glow = run.zoom && (run.zoom > 1 || Math.sin(t * 24) > 0);
+    // The glow means Scout can smash things. It flickers just before it runs out.
+    const power = Math.max(run.zoom, run.send);
+    const glow = power && (power > 0.8 || Math.sin(t * 24) > 0);
     if (glow) {
       ctx.globalAlpha = 0.45;
-      disc(ctx, run.x, run.y - 44, 66, '#c98bff', 0);
+      disc(ctx, run.x, run.y - 44, 70, run.send ? '#ff9a3c' : '#c98bff', 0);
       ctx.globalAlpha = 1;
     }
     drawScarf(ctx, view, run, t, scarf);
-    const mood = run.zoom ? 'yell' : turning || run.ground === 'rail' ? 'joy' : 'happy';
+    const mood = run.zoom || run.send ? 'yell' : turning || run.ground === 'rail' ? 'joy' : 'happy';
     cat(run.x, run.y + 1, run.angle, { mood, crouch: view.crouch, air: view.air, t });
   }
   ctx.restore();
   ctx.setTransform(still, 0, 0, still, 0, 0);
+  if (run.send && !calm && !run.dead) drawStreaks(ctx, farW, farH, t, Math.min(1, run.send));
   drawFront(ctx, farW, farH, view.x, p);
   if (p.tintA > 0.005) {
     ctx.globalAlpha = p.tintA;
