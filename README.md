@@ -5,6 +5,7 @@ Small phone games starring Scout the cat. Plain HTML, CSS and JavaScript with no
 - `index.html`, `home.css`, `home.js`: the landing page
 - `games.js`: the list of games on the shelf
 - `games/scout-shreds/`: the snowboarding game (`sim.js` rules and course, `render.js` drawing, `main.js` screens and input)
+- `games/scout-jams/`: the basketball pinball game (`sim.js` table, physics and scoring, `render.js` drawing, `dmd.js` scoreboard, `sfx.js` sounds, `main.js` screens and input)
 - `shared/`: cartoon Scout, scenery, sounds, saved scores and fonts for every game to reuse
 
 ## Run it
@@ -24,5 +25,9 @@ Put it in `games/<name>/`, then give its entry in `games.js` an `href`. Until it
 ## Tune Scout Shreds
 
 Speed, gravity, leap height and flip speed are in `TUNE` at the top of `games/scout-shreds/sim.js`.
+
+## Tune Scout Jams
+
+Flipper speed, ball save, Mamba Mode length and free throw difficulty are in `TUNE` at the top of `games/scout-jams/sim.js`. The table layout sits just below it.
 
 Fonts are Bowlby One and Figtree, used under the SIL Open Font License (see `shared/fonts/`).
