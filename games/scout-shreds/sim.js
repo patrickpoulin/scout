@@ -4,7 +4,7 @@
 export const TUNE = {
   gravity: 1280,
   jump: 630,
-  startSpeed: 330,
+  startSpeed: 390,
   topSpeed: 520,
   rampDistance: 32000, // distance over which cruising speed climbs from start to top
   hillPull: 620, // how strongly slopes speed Scout up or slow Scout down
