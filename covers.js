@@ -1,6 +1,6 @@
 // The picture on each game's cover. Each one draws into a w by h box at time t, leaving the top for the title.
 import { COAT, drawHead, drawPaw, drawRider } from './shared/scout.js';
-import { drawSplat, makeSplat } from './games/meow/paint.js';
+import { drawSplat, makeSplat } from './games/splat-cat/paint.js';
 import { drawBackdrop, TIMES } from './shared/scenery.js';
 
 function shreds(ctx, w, h, t) {

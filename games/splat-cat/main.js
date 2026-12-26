@@ -9,7 +9,7 @@ import * as sfx from './sfx.js';
 import { FISH, createGame, fish, flip, launch, muddy, step } from './sim.js';
 import { MID, SETS, TABLES, W } from './tables.js';
 
-const GAME = 'meow';
+const GAME = 'meow'; // the game's first name, kept so saved paintings aren't lost
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
@@ -104,7 +104,7 @@ function logo() {
   [[-1.3, -0.35, 0.9, violet, 5], [1.35, -0.3, 0.9, pink, 9], [-0.5, 0.35, 0.8, gold, 3], [0.62, 0.3, 0.8, green, 14], [0.1, -0.7, 0.75, SETS.ribbon.paints[1], 21]]
     .forEach(([dx, dy, size, color, seed]) => drawSplat(c, makeSplat(mid + dx * r, y + dy * r, size * r, color, seed)));
   c.translate(mid, title.top - r * 0.06);
-  c.scale(r / 86, r / 86);
+  c.scale(Math.min(1, r / 96), Math.min(1, r / 96));
   drawHead(c, { look: 0 });
 }
 
@@ -279,7 +279,7 @@ addEventListener('keyup', (e) => up(e.code));
 // Phones offer their share sheet, which includes saving to Photos. Elsewhere it downloads.
 async function share() {
   const blob = await paintingFile(view, game.table);
-  const file = new File([blob], `meow-${game.table.id}.png`, { type: 'image/png' });
+  const file = new File([blob], `splat-cat-${game.table.id}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
@@ -342,5 +342,5 @@ requestAnimationFrame(frame);
 
 // A handle for automated play-tests.
 if (new URLSearchParams(location.search).has('test')) {
-  window.meow = { get game() { return game; }, get mode() { return mode; }, begin, view };
+  window.splatCat = { get game() { return game; }, get mode() { return mode; }, begin, view };
 }

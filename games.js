@@ -10,10 +10,10 @@ export const GAMES = [
     color: '#2f5bea',
   },
   {
-    id: 'meow',
-    title: 'MEOW',
+    id: 'meow', // Splat Cat's first name, kept so saved scores aren't lost
+    title: 'Splat Cat',
     hook: 'Paint',
-    href: 'games/meow/index.html',
+    href: 'games/splat-cat/index.html',
     color: '#8a4fd8',
     score: (n) => `${n} fish`,
   },

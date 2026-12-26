@@ -1,4 +1,4 @@
-// MEOW rules and physics. No drawing and no DOM, so tests can run it in Node.
+// Splat Cat rules and physics. No drawing and no DOM, so tests can run it in Node.
 import { BALL, FLIP, MID, W, makeTable } from './tables.js';
 
 export const TUNE = {

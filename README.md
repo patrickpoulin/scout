@@ -7,7 +7,7 @@ Small phone games starring Scout the cat. Plain HTML, CSS and JavaScript with no
 - `covers.js`: the picture on each game's cover
 - `games/scout-shreds/`: the snowboarding game (`sim.js` rules and course, `goals.js` goals and scarves, `render.js` drawing, `main.js` screens and input)
 - `games/scout-jams/`: the basketball pinball game, off the landing page but still playable at its own address (`table.js` layout, `sim.js` physics and rules, `trivia.js` questions, `render.js` drawing, `dmd.js` scoreboard, `sfx.js` sounds, `main.js` screens and input)
-- `games/meow/`: the paint pinball game (`tables.js` the twelve tables, `sim.js` physics and rules, `paint.js` splats, `render.js` drawing, `sfx.js` sounds, `main.js` screens and input)
+- `games/splat-cat/`: the paint pinball game (`tables.js` the twelve tables, `sim.js` physics and rules, `paint.js` splats, `render.js` drawing, `sfx.js` sounds, `main.js` screens and input)
 - `shared/`: cartoon Scout, scenery, sounds, saved scores and fonts for every game to reuse
 
 ## Run it
@@ -36,10 +36,10 @@ The rules follow the 1997 pinball machine NBA Fastbreak: two-shot combos, In the
 
 Flipper speed, ball save and every timer are in `TUNE` at the top of `games/scout-jams/sim.js`. The layout is in `table.js`, and stretches between 640 and 820 units tall to fill the screen.
 
-## Tune MEOW
+## Tune Splat Cat
 
-MEOW plays in the style of the pinball game INKS: burst every pad of paint on a small table to finish it, and keep the painting. Balls are unlimited, but each one lost costs one of three fish, and after three the ball rolls in mud. All tables, art, names and sounds are our own.
+Splat Cat plays in the style of the pinball game INKS: burst every pad of paint on a small table to finish it, and keep the painting. Balls are unlimited, but each one lost costs one of three fish, and after three the ball rolls in mud. All tables, art, names and sounds are our own.
 
-Gravity, bounce, flipper speed and drying time are in `TUNE` at the top of `games/meow/sim.js`. To add a table, add an entry to `TABLES` in `tables.js`; the comments there explain the pieces. Wrap heights in `Y()` so the table stretches to fit the phone. The gallery has room for twelve, so change its grid in `game.css` if you add more.
+Gravity, bounce, flipper speed and drying time are in `TUNE` at the top of `games/splat-cat/sim.js`. To add a table, add an entry to `TABLES` in `tables.js`; the comments there explain the pieces. Wrap heights in `Y()` so the table stretches to fit the phone. The gallery has room for twelve, so change its grid in `game.css` if you add more.
 
 Fonts are Bowlby One and Figtree, used under the SIL Open Font License (see `shared/fonts/`).

@@ -1,4 +1,4 @@
-// Soft, musical sounds for MEOW, built on the shared synth.
+// Soft, musical sounds for Splat Cat, built on the shared synth.
 import { noise, tone, yowl } from '../../shared/sound.js';
 
 // Bursting pads climbs a five-note scale, so a good shot plays a little tune.

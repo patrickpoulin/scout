@@ -1,4 +1,4 @@
-// The twelve MEOW tables. Pure geometry, shared by the physics and the drawing.
+// The twelve Splat Cat tables. Pure geometry, shared by the physics and the drawing.
 // A table is 400 wide and between 620 and 820 tall. y grows downwards.
 
 export const W = 400;
