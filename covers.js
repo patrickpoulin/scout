@@ -1,7 +1,7 @@
 // The picture on each game's cover. Each one draws into a w by h box at time t, leaving the top for the title.
 import { COAT, drawHead, drawPaw, drawRider } from './shared/scout.js';
 import { drawSplat, makeSplat } from './games/splat-cat/paint.js';
-import { drawPoster } from './games/meow-amba/poster.js';
+import { drawPoster } from './games/upsies/poster.js';
 import { drawBackdrop, TIMES } from './shared/scenery.js';
 
 function shreds(ctx, w, h, t) {
@@ -123,7 +123,7 @@ function plain(ctx, w, h, t, game) {
   drawHead(ctx, { look: Math.sin(t) });
 }
 
-const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams, meow, 'meow-amba': hoops };
+const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams, meow, upsies: hoops };
 
 export function drawCover(ctx, w, h, t, game) {
   ctx.save();

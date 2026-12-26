@@ -5,7 +5,7 @@ import { drawPoster } from './poster.js';
 import * as sfx from './sfx.js';
 import { TUNE, aim, createGame, release, step } from './sim.js';
 
-const GAME = 'meow-amba';
+const GAME = 'upsies';
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
 const ctx = canvas.getContext('2d');

@@ -17,13 +17,18 @@ function write(data) {
   }
 }
 
-export const best = (game) => read().best?.[game] || 0;
+// Games that changed their name, and the key their older scores are under.
+const RENAMED = { upsies: 'meow-amba' };
+
+const bestIn = (d, game) => Math.max(d.best?.[game] || 0, d.best?.[RENAMED[game]] || 0);
+
+export const best = (game) => bestIn(read(), game);
 export const treats = () => read().treats || 0;
 export const muted = () => Boolean(read().muted);
 
 export function finishRun(game, score, eaten) {
   const d = read();
-  const old = d.best?.[game] || 0;
+  const old = bestIn(d, game);
   d.best = { ...d.best, [game]: Math.max(old, score) };
   d.treats = (d.treats || 0) + eaten;
   write(d);

@@ -1,4 +1,4 @@
-// Rules and physics for Meow-amba Mentality. No drawing here, so it can be tested on its own.
+// Rules and physics for Upsies. No drawing here, so it can be tested on its own.
 // The alley is W units wide. Up is negative y, and Scout only ever climbs.
 export const W = 400;
 

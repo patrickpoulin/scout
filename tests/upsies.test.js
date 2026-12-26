@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { TUNE, W, aim, createGame, findShot, release, step } from '../games/meow-amba/sim.js';
+import { TUNE, W, aim, createGame, findShot, release, step } from '../games/upsies/sim.js';
 
 function seeded(seed) {
   let s = seed;
