@@ -1,6 +1,6 @@
 // Draws the Scout Jams table. The court is painted once per size and theme, then moving parts go on top.
 import { COAT, drawHead } from '../../shared/scout.js';
-import { BALL, FLIP, MID, SHOTS, SNACK, W } from './table.js';
+import { BALL, FLIP, MID, SHOTS, W } from './table.js';
 import { TUNE, jobsDone, paintReady, pizzaAim, pizzaValue, worth } from './sim.js';
 
 const INK = COAT.ink;
@@ -11,11 +11,11 @@ const FACE = "'Bowlby One', 'Arial Black', Impact, sans-serif";
 
 const THEMES = {
   court: {
-    floor: '#eab067', plank: '#d99a4e', key: '#17868d', keyDark: '#0f6a72', line: CREAM, lane: '#7c2740', box: '#0f5a61',
+    floor: '#eab067', plank: '#d99a4e', key: '#17868d', keyDark: '#0f6a72', line: CREAM, box: '#0f5a61',
     stripes: ['#d8412f', '#ff8a3c', '#ffd23f', CREAM], rail: '#d8412f', title: '#d8412f', off: '#a9713a', lampOff: '#0d555c',
   },
   mamba: {
-    floor: '#47207a', plank: '#3b1868', key: '#2a0f4e', keyDark: '#220b40', line: '#ffc928', lane: '#1c0933', box: '#1c0933',
+    floor: '#47207a', plank: '#3b1868', key: '#2a0f4e', keyDark: '#220b40', line: '#ffc928', box: '#1c0933',
     stripes: ['#ffc928', '#8f4fd6', '#ffc928', '#6a33a8'], rail: '#ffc928', title: '#ffc928', off: '#34145c', lampOff: '#5a2f91',
   },
 };
@@ -128,7 +128,7 @@ function panel(c, x, y, w, h, fill, r = 12, width = 4) {
 // --- The painted court -----------------------------------------------------------
 
 function edge(c, T, inset = 0) {
-  const top = T.Y(108);
+  const top = T.Y(104);
   c.beginPath();
   c.moveTo(6 + inset, T.H + 4);
   c.lineTo(6 + inset, top);
@@ -175,26 +175,17 @@ function paintCourt(view, T, name) {
     }
   }
 
-  // The orbit lane, then seventies stripes inside it.
-  edge(c, T, 19);
-  c.lineWidth = 38;
-  c.strokeStyle = p.lane;
+  // Seventies stripes around the top half.
   c.save();
   c.beginPath();
   c.rect(0, 0, W, T.front);
   c.clip();
-  edge(c, T, 18);
-  c.stroke();
   p.stripes.forEach((color, i) => {
-    edge(c, T, 40 + i * 6);
+    edge(c, T, 3 + i * 6);
     c.lineWidth = 6.5;
     c.strokeStyle = color;
     c.stroke();
   });
-  edge(c, T, 37);
-  c.lineWidth = 3;
-  c.strokeStyle = INK;
-  c.stroke();
   c.restore();
 
   // The paint: hoop, key and an arc through the four saucers.
@@ -202,23 +193,23 @@ function paintCourt(view, T, name) {
   const base = box.top - 6;
   c.fillStyle = p.key;
   c.beginPath();
-  c.moveTo(MID - 62, T.Y(28));
-  c.lineTo(MID + 62, T.Y(28));
-  c.lineTo(MID + 62, base);
-  c.lineTo(MID - 62, base);
+  c.moveTo(MID - 80, T.Y(28));
+  c.lineTo(MID + 80, T.Y(28));
+  c.lineTo(MID + 80, base);
+  c.lineTo(MID - 80, base);
   c.fill();
   c.lineWidth = 3.5;
   c.strokeStyle = p.line;
   c.stroke();
   c.beginPath();
-  c.moveTo(T.saucers[0].x - 4, T.Y(76));
-  c.quadraticCurveTo(T.saucers[0].x - 6, T.Y(136), T.saucers[1].x, T.saucers[1].y);
-  c.quadraticCurveTo(MID, T.Y(168), T.saucers[2].x, T.saucers[2].y);
-  c.quadraticCurveTo(T.saucers[3].x + 6, T.Y(136), T.saucers[3].x + 4, T.Y(76));
+  c.moveTo(T.saucers[0].x - 2, T.Y(66));
+  c.quadraticCurveTo(T.saucers[0].x, T.Y(118), T.saucers[1].x, T.saucers[1].y);
+  c.quadraticCurveTo(MID, T.Y(150), T.saucers[2].x, T.saucers[2].y);
+  c.quadraticCurveTo(T.saucers[3].x, T.Y(118), T.saucers[3].x + 2, T.Y(66));
   c.stroke();
   for (const s of T.saucers) {
-    disc(c, s.x, s.y, 16, p.stripes[1], 3);
-    disc(c, s.x, s.y, 11, INK);
+    disc(c, s.x, s.y, 20, p.stripes[1], 3);
+    disc(c, s.x, s.y, 14, INK);
   }
 
   // Lower court markings.
@@ -236,7 +227,7 @@ function paintCourt(view, T, name) {
   // The bumper box.
   const { blocks } = T;
   path(c, [
-    [box.x0, box.top], [box.x1, box.top], [box.x1, box.side], [254, box.floor], [254, T.front], [214, T.front], [214, box.floor], [box.x0, box.side],
+    [box.x0, box.top], [box.x1, box.top], [box.x1, box.side], [MID, box.floor], [box.x0, box.side],
   ], true);
   c.fillStyle = p.box;
   c.fill();
@@ -246,7 +237,7 @@ function paintCourt(view, T, name) {
   c.fillStyle = p.key;
   for (let i = 0; i < 12; i += 1) {
     const a = (i / 12) * TAU;
-    path(c, [[228, T.Y(232)], [228 + Math.cos(a) * 200, T.Y(232) + Math.sin(a) * 200], [228 + Math.cos(a + 0.26) * 200, T.Y(232) + Math.sin(a + 0.26) * 200]], true);
+    path(c, [[MID, T.Y(220)], [MID + Math.cos(a) * 220, T.Y(220) + Math.sin(a) * 220], [MID + Math.cos(a + 0.26) * 220, T.Y(220) + Math.sin(a + 0.26) * 220]], true);
     c.fill();
   }
   c.restore();
@@ -257,42 +248,25 @@ function paintCourt(view, T, name) {
     c.fillStyle = name === 'mamba' ? '#6a33a8' : RAMPS[s.id];
     path(c, [[s.x0, T.front], [s.x1, T.front], [s.x1 - 4, T.back - 6], [s.x0 + 4, T.back - 6]], true);
     c.fill();
-    const mid = (s.x0 + s.x1) / 2;
-    for (let i = 0; i < 3; i++) {
-      const y = T.back + 10 + i * 13;
-      path(c, [[mid - 9, y + 5], [mid, y - 3], [mid + 9, y + 5]]);
-      c.lineWidth = 4;
-      c.strokeStyle = 'rgb(255 255 255 / .85)';
-      c.stroke();
-    }
     stroke(c, s.x0 + 3, T.back - 6, s.x1 - 3, T.back - 6, 6, INK);
     stroke(c, s.x0 + 4, T.back - 6, s.x1 - 4, T.back - 6, 2.5, CREAM);
   }
 
-  // The snack bar and its awning.
-  const sx = T.snack.x;
-  c.fillStyle = INK;
-  c.fillRect(SNACK.x0, T.back, SNACK.x1 - SNACK.x0, T.front - T.back);
-  disc(c, sx, T.snack.y, 13, '#5b3424');
-  const aw = SNACK.x1 - SNACK.x0 + 12;
-  for (let i = 0; i < 5; i++) {
-    c.beginPath();
-    c.roundRect(sx - aw / 2 + (i * aw) / 5, T.back - 22, aw / 5, 25, [0, 0, 5, 5]);
-    c.fillStyle = i % 2 ? CREAM : '#d8412f';
-    c.fill();
-    c.lineWidth = 1.6;
-    c.strokeStyle = INK;
-    c.stroke();
-  }
   c.restore();
 
   // Wire ramps that carry the ball back to the inlanes.
-  for (const key of ['leftWire', 'rightWire']) {
-    const pts = T.paths[key].pts.slice(T.paths[key].pts.findIndex(([, y]) => y < T.back - 4));
-    track(c, pts, 17, 'rgb(46 28 20 / .55)');
-    track(c, pts, 13, name === 'mamba' ? '#8f4fd6' : '#d9d3e6');
-    track(c, pts, 8, name === 'mamba' ? '#3b1868' : '#8f86a3');
+  for (const key of ['leftChute', 'rightChute', 'leftWire', 'rightWire']) {
+    const pts = T.paths[key].pts.filter(([, y], i) => i > 9 || y < T.back - 4);
+    track(c, pts, 19, 'rgb(46 28 20 / .55)');
+    track(c, pts, 15, name === 'mamba' ? '#8f4fd6' : '#d9d3e6');
+    track(c, pts, 9, name === 'mamba' ? '#3b1868' : '#8f86a3');
   }
+
+  // The hole that feeds the chutes.
+  c.beginPath();
+  c.ellipse(MID, box.floor - 9, 19, 9, 0, 0, TAU);
+  c.fillStyle = INK;
+  c.fill();
 
   // Solid edges.
   const rails = [
@@ -302,7 +276,7 @@ function paintCourt(view, T, name) {
   ];
   for (const r of rails) stroke(c, r.x0, r.y0, r.x1, r.y1, 8.5, INK);
   for (const r of rails) stroke(c, r.x0, r.y0, r.x1, r.y1, 4, p.rail);
-  path(c, [[214, box.floor], [box.x0, box.side], [box.x0, box.top], [box.x1, box.top], [box.x1, box.side], [254, box.floor]]);
+  path(c, [[MID, box.floor], [box.x0, box.side], [box.x0, box.top], [box.x1, box.top], [box.x1, box.side]], true);
   c.lineWidth = 8;
   c.strokeStyle = INK;
   c.stroke();
@@ -312,14 +286,14 @@ function paintCourt(view, T, name) {
 
   // Backboard.
   c.beginPath();
-  c.roundRect(MID - 42, hoop.y - 50, 84, 48, 5);
+  c.roundRect(MID - 54, hoop.y - 60, 108, 57, 5);
   c.fillStyle = CREAM;
   c.fill();
   c.lineWidth = 3.5;
   c.strokeStyle = INK;
   c.stroke();
   c.strokeStyle = p.stripes[0];
-  c.strokeRect(MID - 16, hoop.y - 32, 32, 22);
+  c.strokeRect(MID - 20, hoop.y - 38, 40, 26);
   return canvas;
 }
 
@@ -417,9 +391,9 @@ function paw(c, f) {
 function basketball(c, b, size = 1) {
   c.save();
   c.translate(b.x, b.y);
-  c.scale(size, size);
+  c.scale((size * BALL) / 10, (size * BALL) / 10);
   c.rotate(b.roll);
-  disc(c, 0, 0, BALL - 1, '#f47b20', 2.6);
+  disc(c, 0, 0, 9, '#f47b20', 2.6);
   c.lineWidth = 1.5;
   c.beginPath();
   c.moveTo(-9, 0);
@@ -436,15 +410,15 @@ function basketball(c, b, size = 1) {
 
 function net(c, { x, y, half }, kick) {
   const sway = Math.sin(kick * 14) * 5 * kick;
-  const deep = 28 + kick * 8;
+  const deep = 36 + kick * 8;
   c.beginPath();
   for (let i = 0; i <= 5; i++) {
     const u = i / 5;
     const top = x - half + u * half * 2;
     c.moveTo(top, y);
-    c.quadraticCurveTo(x + (top - x) * 0.6 + sway, y + deep * 0.5, x + (0.7 - ((i + 1) % 6) / 5) * -34 + sway, y + deep);
+    c.quadraticCurveTo(x + (top - x) * 0.6 + sway, y + deep * 0.5, x + (0.7 - ((i + 1) % 6) / 5) * -46 + sway, y + deep);
     c.moveTo(top, y);
-    c.quadraticCurveTo(x + (top - x) * 0.6 - sway, y + deep * 0.5, x + (0.5 - u) * -34 + sway, y + deep);
+    c.quadraticCurveTo(x + (top - x) * 0.6 - sway, y + deep * 0.5, x + (0.5 - u) * -46 + sway, y + deep);
   }
   for (const v of [0.35, 0.7]) {
     const r = half * (1 - v * 0.5);
@@ -458,7 +432,7 @@ function net(c, { x, y, half }, kick) {
 
 function rim(c, hoop, front) {
   c.beginPath();
-  c.ellipse(hoop.x, hoop.y, hoop.half + 2, 7, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
+  c.ellipse(hoop.x, hoop.y, hoop.half + 2, 9, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
   c.lineWidth = 8;
   c.strokeStyle = INK;
   c.stroke();
@@ -495,40 +469,38 @@ function lamps(c, g, p, clock, calm) {
   const done = jobsDone(g);
   SHOTS.forEach((s, k) => {
     const x = (s.x0 + s.x1) / 2;
-    const y = T.front + 20;
+    const y = T.front + 25;
     const paint = paintReady(g, k);
     const { points } = worth(g, k);
     const hot = paint || points > 1;
     const on = hot && blink;
-    path(c, [[x, y - 15], [x + 15, y + 11], [x - 15, y + 11]], true);
+    path(c, [[x, y - 21], [x + 24, y + 15], [x - 24, y + 15]], true);
     c.fillStyle = on ? (paint ? '#ff3f7f' : GOLD) : p.off;
     c.fill();
-    c.lineWidth = 3;
+    c.lineWidth = 3.5;
     c.strokeStyle = INK;
     c.stroke();
-    if (points || paint) lettering(c, paint ? 'P' : String(points * (g.mamba ? 2 : 1)), x, y + 3, 14, on && !paint ? INK : CREAM, 0);
-    disc(c, x, y + 26, 9.5, g.shoot[k] ? GOLD : p.lampOff, 2.6);
-    lettering(c, 'SHOOT'[k], x, y + 26.5, 11, g.shoot[k] ? INK : CREAM, 0);
+    if (points || paint) lettering(c, paint ? 'P' : String(points * (g.mamba ? 2 : 1)), x, y + 4, 21, on && !paint ? INK : CREAM, 0);
+    // The ramp's letter of JAM is painted on the ramp itself.
+    const ly = (T.back + T.front) / 2 - 2;
+    disc(c, x, ly, 17, g.jam[k] ? GOLD : INK, 3);
+    lettering(c, 'JAM'[k], x, ly + 0.5, 21, g.jam[k] ? INK : CREAM, 0);
   });
 
   // MAMBA: one lamp for each finished job.
   [...'MAMBA'].forEach((ch, i) => {
     const on = done[i] || (g.mamba && (calm || Math.floor(clock * 8) % 5 !== i));
-    const x = MID + (i - 2) * 29;
+    const x = MID + (i - 2) * 34;
     const y = (T.front + T.H - 240) / 2 + 42 - Math.abs(i - 2) ** 2 * 3;
-    disc(c, x, y, 13, on ? GOLD : p.lampOff, 3);
-    lettering(c, ch, x, y + 0.5, 15, on ? INK : CREAM, 0);
+    disc(c, x, y, 15, on ? GOLD : p.lampOff, 3);
+    lettering(c, ch, x, y + 0.5, 16, on ? INK : CREAM, 0);
   });
-
-  // A paw-sized sign for the snack bar.
-  panel(c, T.snack.x + 2, T.front + 16, 44, 17, '#7c2740', 6, 2.6);
-  lettering(c, 'SNACK', T.snack.x + 2, T.front + 16.5, 10, CREAM, 0);
 
   // Targets.
   T.threes.forEach((t, i) => {
     const on = g.threeLit[i] || (g.threes > 0 && blink);
-    panel(c, t.x, t.y + 1, t.half * 2 + 3, 10, on ? GOLD : CREAM, 3, 2.6);
-    lettering(c, '3PT'[i], t.x, t.y + 14, 13, on ? GOLD : CREAM, 4);
+    panel(c, t.x, t.y + 1, t.half * 2 + 3, 12, on ? GOLD : CREAM, 3, 2.6);
+    lettering(c, ['3', 'PT'][i], t.x, t.y + 17, 17, on ? GOLD : CREAM, 4);
   });
   T.passes.forEach((t, i) => panel(c, t.x - 1, t.y, 9, t.half * 2, g.passLit[i] || g.inbound ? GOLD : '#fff28a', 3, 2.6));
 
@@ -547,8 +519,8 @@ function lamps(c, g, p, clock, calm) {
 
   T.saucers.forEach((s, i) => {
     if (!g.saucers[i]) return;
-    disc(c, s.x, s.y, 16, GOLD, 3);
-    disc(c, s.x, s.y, 9, INK);
+    disc(c, s.x, s.y, 20, GOLD, 3);
+    disc(c, s.x, s.y, 12, INK);
   });
 }
 

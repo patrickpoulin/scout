@@ -1,6 +1,6 @@
 // Scout Jams rules and physics, modelled on how the 1997 pinball machine NBA Fastbreak plays.
 // No drawing and no DOM, so tests can run it in Node. The table's shape is in table.js.
-import { BALL, FLIP, MID, SHOTS, SNACK, W, along, makeTable } from './table.js';
+import { BALL, FLIP, MID, SHOTS, W, along, makeTable } from './table.js';
 import { TRIVIA } from './trivia.js';
 
 export const TUNE = {
@@ -32,11 +32,12 @@ export const TUNE = {
 
 export const SNACKS = ['PIZZA', 'HOT DOG', 'TRIVIA', 'CATNIP SODA'];
 export const HOOPS = ['HALF COURT', 'HOOK SHOT', 'RUN + SHOOT', 'MULTIBALL HOOPS'];
+// Each pair is the shot before and the shot that finishes the combo.
 export const COMBOS = [
-  { name: 'TIP-OFF', from: ['lane'], to: 'center' },
-  { name: 'SLAM DUNK', from: ['right'], to: 'left' },
-  { name: 'ALLEY-OOP', from: ['orbit'], to: 'center' },
-  { name: 'FAST BREAK', from: ['left', 'right'], to: 'center' },
+  { name: 'TIP-OFF', pairs: [['tip', 'center']] },
+  { name: 'SLAM DUNK', pairs: [['left', 'right'], ['right', 'left']] },
+  { name: 'ALLEY-OOP', pairs: [['left', 'center']] },
+  { name: 'FAST BREAK', pairs: [['right', 'center']] },
 ];
 // Finish all five jobs to light M-A-M-B-A.
 export const JOBS = [
@@ -67,9 +68,11 @@ export function createGame(seed = Date.now(), height) {
     combo: null, // { from, t }
     combos: [false, false, false, false],
     comboPrize: false,
-    shoot: [false, false, false, false, false],
+    jam: [false, false, false],
+    jams: 0,
     shootPrize: false,
-    threeLit: [false, false, false],
+    threeLit: [false, false],
+    chute: 'left',
     threes: 0,
     passLit: [false, false],
     inbound: false,
@@ -81,7 +84,7 @@ export function createGame(seed = Date.now(), height) {
     hoops: 0,
     mode: null, // { kind, t, lit }
     multi: null, // shoot, world, hoops, mamba
-    worldLit: 2,
+    worldLit: 1,
     snacks: 0,
     mini: null, // pizza or trivia, played while the ball is held
     lastChance: null,
@@ -143,7 +146,7 @@ export function shoot(g) {
   if (g.phase === 'serve') {
     g.phase = 'play';
     g.saver = TUNE.saveTime;
-    g.combo = { from: 'lane', t: TUNE.comboTime + 4 }; // Tip-Off is lit at the start of a ball
+    g.combo = { from: 'tip', t: TUNE.comboTime + 4 }; // Tip-Off is lit at the start of a ball
     toss(g);
   } else if (g.mini?.kind === 'pizza') throwPizza(g);
   else if (g.paint?.stage === 'hold') {
@@ -186,18 +189,18 @@ function extraBall(g, why) {
 // What a shot is worth right now. The lamps on the table show the same thing.
 export function worth(g, k) {
   const { id } = SHOTS[k];
-  const ramp = id === 'left' || id === 'right';
+  const side = id !== 'center';
   const best = { points: 0, label: '' };
   const offer = (points, label) => {
     if (points > best.points) Object.assign(best, { points, label });
   };
   if (id === 'center') offer(1, 'FREE THROW');
   if (g.lastChance) offer(id === 'center' ? 3 : 0, 'CLUTCH SHOT');
-  if (g.threes > 0 && (id === 'left' || id === 'center')) offer(3, 'THREE POINTER');
+  if (g.threes > 0 && side) offer(3, 'THREE POINTER');
   if (g.mode?.kind === 'hoops' && g.mode.lit === k) offer(3, HOOPS[g.mode.round]);
   if (g.mode?.kind === 'hotdog') offer(3, 'HOT DOG');
-  if (g.mode?.kind === 'soda' && ramp) offer(3, 'CATNIP SODA');
-  if (g.multi === 'shoot' && !g.shoot[k]) offer(2, 'SHOOT AROUND');
+  if (g.mode?.kind === 'soda' && side) offer(3, 'CATNIP SODA');
+  if (g.multi === 'shoot' && !g.jam[k]) offer(2, 'SHOOT AROUND');
   if (g.multi === 'world' && g.worldLit === k) offer(Math.min(3, Math.max(1, inPlay(g))), 'AROUND THE WORLD');
   if (g.mamba) offer(2, 'MAMBA');
   if (comboFor(g, k)) offer(2, comboFor(g, k).name);
@@ -206,10 +209,10 @@ export function worth(g, k) {
 
 function comboFor(g, k) {
   if (!g.combo || g.multi || g.mode || g.lastChance) return null;
-  return COMBOS.find((c) => c.to === SHOTS[k].id && c.from.includes(g.combo.from));
+  return COMBOS.find((c) => c.pairs.some(([from, to]) => from === g.combo.from && to === SHOTS[k].id));
 }
 
-export const paintReady = (g, k) => calmPlay(g) && ((k === 0 && g.paintLit[0] > 0) || (k === 4 && g.paintLit[1] > 0));
+export const paintReady = (g, k) => calmPlay(g) && ((k === 0 && g.paintLit[0] > 0) || (k === 2 && g.paintLit[1] > 0));
 
 function hitShot(g, b, k) {
   const { id } = SHOTS[k];
@@ -231,41 +234,36 @@ function hitShot(g, b, k) {
     g.lastChance = null;
     emit(g, 'clutch');
   }
-  if (g.mode?.kind === 'hoops' && g.mode.lit === k && g.mode.round >= 2) g.mode.lit = k === 1 ? 2 : 1;
+  if (g.mode?.kind === 'hoops' && g.mode.lit === k && g.mode.round >= 2) g.mode.lit = k === 0 ? 1 : 0;
   if (g.mode?.kind === 'hotdog') {
     g.mode.clock = Math.max(5, g.mode.clock - 1);
     g.mode.t = g.mode.clock;
   }
-  if (g.multi === 'world' && g.worldLit === k) g.worldLit = (k + 1 + Math.floor(random(g) * 3)) % 5;
-  const fresh = !g.shoot[k];
+  if (g.multi === 'world' && g.worldLit === k) g.worldLit = (k + 1 + Math.floor(random(g) * 2)) % 3;
+  const fresh = !g.jam[k];
 
-  // Ramp shots go to the basket and score when they drop in. The rest score as they are hit.
-  const basket = id === 'center' || (id === 'left' && prize.points > 0);
+  // A shot worth points flies to the basket and scores as it drops in.
+  const basket = id === 'center' || prize.points > 0;
   if (basket) {
     b.prize = prize;
-    send(b, id === 'center' ? 'centerHoop' : 'leftHoop');
-  } else {
-    if (prize.points) add(g, prize.points, prize.label, { x: b.x, y: b.y - 20 });
-    if (paintReady(g, k)) {
-      send(b, k === 0 ? 'toLeftPaint' : 'toRightPaint');
-      g.paint = { slot: k === 0 ? 0 : 3, stage: 'arrive', t: 0, left: TUNE.paintTime, from: 0 };
-      g.guard = 1.5;
-      g.paintLit = [0, 0];
-      emit(g, 'paint');
-    } else send(b, { orbit: 'loop', left: 'leftWire', right: 'rightWire', lane: 'toBumpers' }[id]);
-  }
+    send(b, `${id}Hoop`);
+  } else if (paintReady(g, k)) {
+    send(b, `${id}Paint`);
+    g.paint = { slot: k === 0 ? 0 : 3, stage: 'arrive', t: 0, left: TUNE.paintTime, from: 0 };
+    g.guard = 1.5;
+    g.paintLit = [0, 0];
+    emit(g, 'paint');
+  } else send(b, `${id}Wire`);
 
   if (fresh && (!g.multi || g.multi === 'shoot') && !g.paint) {
-    g.shoot[k] = true;
+    g.jam[k] = true;
     emit(g, 'letter', { k });
-    if (g.shoot.every(Boolean)) {
-      if (g.multi === 'shoot') {
-        g.shoot.fill(false);
-        if (!g.shootPrize) {
-          g.shootPrize = true;
-          extraBall(g, 'SHOOT AROUND');
-        }
-      } else if (calmPlay(g)) startMulti(g, 'shoot', 2);
+    if (g.multi === 'shoot' && g.jam.every(Boolean)) {
+      g.jam.fill(false);
+      if (!g.shootPrize) {
+        g.shootPrize = true;
+        extraBall(g, 'SHOOT AROUND');
+      }
     }
   }
 }
@@ -275,8 +273,8 @@ function startMulti(g, name, balls) {
   g.combo = null;
   g.saver = Math.max(g.saver, 9);
   g.jobs.multi = true;
-  if (name === 'shoot') g.shoot.fill(false);
-  if (name === 'world') g.worldLit = 2;
+  if (name === 'shoot') g.jam.fill(false);
+  if (name === 'world') g.worldLit = 1;
   g.toServe += balls - inPlay(g);
   g.serveIn = 0.8;
   emit(g, 'multi', { name, balls });
@@ -285,7 +283,7 @@ function startMulti(g, name, balls) {
 function endMulti(g) {
   const name = g.multi;
   g.multi = null;
-  if (name === 'shoot') g.shoot.fill(false);
+  if (name === 'shoot') g.jam.fill(false);
   if (name === 'hoops') endMode(g);
   emit(g, 'multiOver', { name });
   startMamba(g);
@@ -334,7 +332,7 @@ export const popsNeeded = (g) => Math.max(0, TUNE.hoopsPops + g.hoops * 10 - g.p
 
 function startHoops(g) {
   const round = g.hoops % 4;
-  g.mode = { kind: 'hoops', round, t: TUNE.hoopsTime, lit: round === 0 ? 2 : 1 };
+  g.mode = { kind: 'hoops', round, t: TUNE.hoopsTime, lit: round === 0 ? 1 : 0 };
   g.combo = null;
   emit(g, 'mode', { name: HOOPS[round] });
   if (round === 3) startMulti(g, 'hoops', 2);
@@ -342,13 +340,14 @@ function startHoops(g) {
 
 // --- Snack bar -----------------------------------------------------------------------
 
+// Spelling JAM opens the snack bar, then a multiball, turn and turn about.
+function finishJam(g, b) {
+  g.jam.fill(false);
+  if (g.jams++ % 2) startMulti(g, 'shoot', 2);
+  else snackBar(g, b);
+}
+
 function snackBar(g, b) {
-  emit(g, 'snackIn', { x: b.x, y: b.y });
-  if (!calmPlay(g)) {
-    add(g, 1, 'SNACK', { x: b.x + 40, y: b.y });
-    spit(g, b);
-    return;
-  }
   const n = g.snacks % 4;
   g.snacks++;
   g.jobs.snack = true;
@@ -361,17 +360,9 @@ function snackBar(g, b) {
     g.mini = { kind: 'trivia', left: TUNE.triviaTime, wait: 0.7, question, side, answers: side < 0 ? [right, wrong] : [wrong, right], picked: 0, ball: b };
   } else {
     g.mode = n === 1 ? { kind: 'hotdog', t: TUNE.hotDogClock, clock: TUNE.hotDogClock } : { kind: 'soda', t: TUNE.sodaTime };
-    spit(g, b);
   }
+  b.held = Boolean(g.mini);
   emit(g, 'mode', { name: SNACKS[n] });
-}
-
-function spit(g, b) {
-  b.held = false;
-  b.x = g.table.snack.x;
-  b.y = g.table.front + 14;
-  b.vx = 45 + random(g) * 40;
-  b.vy = 200;
 }
 
 export const pizzaAim = (mini) => Math.sin(mini.t * 3 - Math.PI / 2);
@@ -410,7 +401,7 @@ function stepMini(g, dt) {
   }
   if (m.left > 0) return;
   g.mini = null;
-  spit(g, m.ball);
+  m.ball.held = false;
   startMamba(g);
 }
 
@@ -566,11 +557,13 @@ function moveBall(g, b, dt) {
       hitShot(g, b, k);
       return;
     }
-    if (b.x > SNACK.x0 && b.x < SNACK.x1 && -b.vy > SNACK.need) {
-      Object.assign(b, { held: true, vx: 0, vy: 0, x: T.snack.x, y: T.snack.y });
-      snackBar(g, b);
-      return;
-    }
+  }
+
+  // The chute at the bottom of the bumper box, which takes sides in turn.
+  if (b.y < T.box.floor && b.y > T.box.floor - BALL - 6 && Math.abs(b.x - MID) < 22) {
+    send(b, `${g.chute}Chute`);
+    g.chute = g.chute === 'left' ? 'right' : 'left';
+    return;
   }
 
   for (const w of T.walls) {
@@ -624,7 +617,7 @@ function moveBall(g, b, dt) {
 
   // Each inlane lights In the Paint on the far side.
   if (oldY < T.inlane && b.y >= T.inlane && calmPlay(g)) {
-    const side = b.x > 36 && b.x < 68 ? 1 : b.x > W - 68 && b.x < W - 36 ? 0 : -1;
+    const side = b.x > 36 && b.x < 74 ? 1 : b.x > W - 74 && b.x < W - 36 ? 0 : -1;
     if (side >= 0) {
       g.paintLit[side] = TUNE.paintLit;
       emit(g, 'paintLit', { side });
@@ -660,17 +653,21 @@ function ride(g, b, dt) {
   const { name } = b.on;
   b.on = null;
   b.fly = 0;
-  if (name === 'centerHoop' || name === 'leftHoop') {
+  if (name.endsWith('Hoop')) {
     send(b, 'net');
     const { prize } = b;
     b.prize = null;
     add(g, prize.points, prize.label);
-  } else if (name === 'toLeftPaint' || name === 'toRightPaint') {
+  } else if (name.endsWith('Paint')) {
     if (g.paint) Object.assign(g.paint, { stage: 'hold', t: 0 });
     else send(b, 'net');
-  } else if (name === 'net' || name === 'tipOff' || name === 'toBumpers') {
+  } else if (name === 'net' || name === 'tipOff') {
     b.vx = (random(g) - 0.5) * 260;
     b.vy = 90;
+  } else if (name.endsWith('Chute')) {
+    // Unlike the wires, a chute gives the ball no safe ride to a paw.
+    b.vx = (name === 'leftChute' ? 1 : -1) * (80 + random(g) * 170);
+    b.vy = 60;
   } else b.vy = 200;
 }
 
@@ -743,7 +740,7 @@ export function step(g, dt) {
     moveFlippers(g, dt);
     return;
   }
-  for (const b of [...g.balls]) if (b.on) ride(g, b, dt);
+  for (const b of [...g.balls]) if (b.on && !b.held) ride(g, b, dt);
   if (g.paint) stepPaint(g, dt);
   if (g.mini) stepMini(g, dt);
   for (let left = dt; left > 1e-9; left -= SUB) micro(g, Math.min(SUB, left));
@@ -782,6 +779,8 @@ export function step(g, dt) {
       }
       if (m.t <= 0 && !waiting) endMamba(g);
     }
+    // JAM pays off once the ball is on its way back to a paw, so nothing else is happening.
+    if (calmPlay(g) && g.jam.every(Boolean) && /Wire|Chute/.test(g.balls[0]?.on?.name)) finishJam(g, g.balls[0]);
     if (calmPlay(g) && popsNeeded(g) === 0 && !waiting) startHoops(g);
   }
 
