@@ -1,0 +1,33 @@
+@font-face { font-family: 'Bowlby One'; src: url('fonts/bowlby-one.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: Figtree; src: url('fonts/figtree-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Figtree; src: url('fonts/figtree-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --ink: #2e1c14;
+  --snow: #fffaf2;
+  --pink: #ff3f7f;
+  --sun: #ffd23f;
+  --blue: #2f5bea;
+  --outline: 3.2px 0.0px 0 var(--ink), 2.8px 1.6px 0 var(--ink), 1.6px 2.8px 0 var(--ink), 0.0px 3.2px 0 var(--ink), -1.6px 2.8px 0 var(--ink), -2.8px 1.6px 0 var(--ink), -3.2px 0.0px 0 var(--ink), -2.8px -1.6px 0 var(--ink), -1.6px -2.8px 0 var(--ink), -0.0px -3.2px 0 var(--ink), 1.6px -2.8px 0 var(--ink), 2.8px -1.6px 0 var(--ink);
+  --outline-big: 6.0px 0.0px 0 var(--ink), 5.8px 1.6px 0 var(--ink), 5.2px 3.0px 0 var(--ink), 4.2px 4.2px 0 var(--ink), 3.0px 5.2px 0 var(--ink), 1.6px 5.8px 0 var(--ink), 0.0px 6.0px 0 var(--ink), -1.6px 5.8px 0 var(--ink), -3.0px 5.2px 0 var(--ink), -4.2px 4.2px 0 var(--ink), -5.2px 3.0px 0 var(--ink), -5.8px 1.6px 0 var(--ink), -6.0px 0.0px 0 var(--ink), -5.8px -1.6px 0 var(--ink), -5.2px -3.0px 0 var(--ink), -4.2px -4.2px 0 var(--ink), -3.0px -5.2px 0 var(--ink), -1.6px -5.8px 0 var(--ink), -0.0px -6.0px 0 var(--ink), 1.6px -5.8px 0 var(--ink), 3.0px -5.2px 0 var(--ink), 4.2px -4.2px 0 var(--ink), 5.2px -3.0px 0 var(--ink), 5.8px -1.6px 0 var(--ink), 0 10px 0 var(--ink);
+  --display: 'Bowlby One', 'Arial Black', Impact, sans-serif;
+  --body: Figtree, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color: var(--ink); font: 500 17px/1.5 var(--body); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: 10px 30px;
+  border: 3px solid var(--ink); border-radius: 999px;
+  background: var(--sun); color: var(--ink);
+  font: 400 21px/1 var(--display); text-decoration: none; cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
