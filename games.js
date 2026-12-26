@@ -17,4 +17,11 @@ export const GAMES = [
     color: '#8a4fd8',
     score: (n) => `${n} fish`,
   },
+  {
+    id: 'meow-amba',
+    title: 'Meow-amba Mentality',
+    hook: 'Hoops',
+    href: 'games/meow-amba/index.html',
+    color: '#24586b',
+  },
 ];
