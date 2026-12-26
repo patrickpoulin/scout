@@ -27,7 +27,7 @@ nav { display: flex; align-items: center; justify-content: space-between; width:
 .link { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 800; text-underline-offset: 4px; }
 
 #start { background: linear-gradient(#24586b, #17394b); }
-#start h1 { white-space: nowrap; margin-top: 2vh; font-size: clamp(34px, min(12.4vw, 9vh), 72px); line-height: 1; text-shadow: var(--outline); }
+#start h1 { margin-top: 2vh; font-size: clamp(48px, min(20vw, 13vh), 110px); line-height: 1; text-shadow: var(--outline); }
 #logo { flex: 1; min-height: 0; width: min(100%, 420px); }
 
 .dim { background: rgb(12 28 40 / .78); }
@@ -37,7 +37,7 @@ nav { display: flex; align-items: center; justify-content: space-between; width:
 @media (max-height: 480px) and (orientation: landscape) {
   #start { display: grid; grid-template: 1fr auto auto auto 1fr / 1fr 1fr; gap: 8px 20px; justify-items: center; }
   #start > :not(#logo) { grid-column: 2; }
-  #start h1 { grid-row: 2; margin: 0; font-size: 36px; }
+  #start h1 { grid-row: 2; margin: 0; font-size: 54px; }
   #start p { grid-row: 3; font-size: 15px; }
   #start .btn { grid-row: 4; }
   #start nav { grid-row: 5; align-self: start; }

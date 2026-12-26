@@ -18,10 +18,10 @@ export const GAMES = [
     score: (n) => `${n} fish`,
   },
   {
-    id: 'meow-amba',
-    title: 'Meow-amba Mentality',
+    id: 'upsies',
+    title: 'Upsies',
     hook: 'Hoops',
-    href: 'games/meow-amba/index.html',
+    href: 'games/upsies/index.html',
     color: '#24586b',
   },
 ];
