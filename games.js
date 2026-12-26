@@ -1,14 +1,19 @@
-// The shelf. To add a game: put it in games/<folder>/ and give its entry an href.
+// The collection. A game with an href gets a cover on the top shelf, and one without waits in the pile of ideas.
+// `id` is the name the game saves its best score under, and picks its picture in covers.js.
 export const GAMES = [
   {
+    id: 'scout-shreds',
     title: 'Scout Shreds',
+    hook: 'Snowboard',
     href: 'games/scout-shreds/index.html',
     blurb: 'Backflip down an endless mountain, grind ribbons, catch runaway yarn and outrun the vacuum.',
     color: '#2f5bea',
     foil: '#ffd23f',
   },
   {
+    id: 'scout-jams',
     title: 'Scout Jams',
+    hook: 'Pinball',
     href: 'games/scout-jams/index.html',
     blurb: "Retro basketball pinball. Flip Scout's paws, shoot threes and unlock Mamba Mode.",
     color: '#d8412f',

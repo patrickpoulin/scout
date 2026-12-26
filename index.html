@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Scout Games</title>
-<meta name="claude:search" content="A home page for small phone games starring Scout, a cartoon tabby cat. It opens on a snowy mountain poster with buttons to play Scout Shreds, a snowboarding endless runner, and Scout Jams, a retro basketball pinball game, followed by a bookshelf of game ideas and a portrait of Scout that yells when tapped.">
+<meta name="claude:search" content="A home page for small phone games starring Scout, a cartoon tabby cat. One screen shows a wooden shelf with illustrated covers to tap and play, Scout Shreds (snowboarding endless runner) and Scout Jams (retro basketball pinball), above a pile of books naming game ideas, with Scout beside it, who yells when tapped.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Small phone games starring Scout the cat.">
-<meta name="theme-color" content="#1593b8">
+<meta name="theme-color" content="#3b2016">
 <meta property="og:title" content="Scout Games">
 <meta property="og:description" content="Small phone games starring Scout the cat.">
 <link rel="icon" href="shared/icon-192.png">
@@ -16,47 +16,20 @@
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
-<header class="hero">
-  <canvas id="poster" aria-label="Scout the cat snowboarding over a mountain slope"></canvas>
-  <nav><strong>Scout Games</strong><a href="#shelf">Shelf</a><a href="#scout">Meet Scout</a></nav>
-  <div class="cover">
-    <h1>Scout<br>Shreds</h1>
-    <div class="go">
-      <p>Tap to leap. Hold to backflip. Mind the snowmen.</p>
-      <a class="btn" href="games/scout-shreds/index.html">Play</a>
-      <p id="best" hidden></p>
-      <a class="also" href="games/scout-jams/index.html">New: play Scout Jams</a>
-    </div>
-  </div>
-</header>
-
 <main>
-  <section id="shelf">
-    <div class="wrap">
-      <h2>Scout's shelf</h2>
-      <div class="books" id="books" role="group" aria-label="Games"></div>
-      <div class="plank"></div>
-      <div class="blurb" aria-live="polite">
-        <h3 id="bTitle"></h3>
-        <p id="bText"></p>
-        <p id="bState"></p>
-      </div>
+  <h1>Scout Games</h1>
+  <section id="covers" aria-label="Games to play"></section>
+  <div class="plank"></div>
+  <section class="next" aria-label="Game ideas">
+    <h2>Next on the shelf</h2>
+    <div class="row">
+      <div id="pile"></div>
+      <button id="face" type="button" aria-label="Make Scout yell"><canvas id="cat"></canvas></button>
     </div>
   </section>
-
-  <section id="scout">
-    <div class="wrap duo">
-      <button id="face" type="button" aria-label="Make Scout yell"><canvas id="head"></canvas></button>
-      <div>
-        <h2>Meet Scout</h2>
-        <p>Scout is a real cat with white mittens, a ringed tail and one enormous yell. Tap Scout to hear it.</p>
-        <p id="treats" hidden></p>
-      </div>
-    </div>
-  </section>
+  <div class="plank"></div>
+  <p id="note" aria-live="polite"></p>
 </main>
-
-<footer><div class="wrap">These games play best on a phone held upright.</div></footer>
 <script type="module" src="home.js"></script>
 </body>
 </html>

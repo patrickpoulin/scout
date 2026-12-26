@@ -1,0 +1,97 @@
+// The picture on each game's cover. Each one draws into a w by h box at time t, leaving the top for the title.
+import { COAT, drawHead, drawRider } from './shared/scout.js';
+import { drawBackdrop, TIMES } from './shared/scenery.js';
+
+function shreds(ctx, w, h, t) {
+  const p = TIMES[0];
+  // Draw the scenery at a bigger scale, then shrink it to suit a small cover.
+  const k = Math.max(w / 360, h / 520);
+  ctx.save();
+  ctx.scale(k, k);
+  drawBackdrop(ctx, w / k, h / k, 340 + t * 60, p, t);
+  ctx.restore();
+  const slope = (x) => h * 0.9 + (x - w * 0.5) * 0.2 + Math.sin((x + t * 40) / 60) * 3;
+  for (const [drop, color] of [[0, p.line], [3, p.snow], [h * 0.11, p.under]]) {
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w + 8; x += 8) ctx.lineTo(x, slope(x) + drop);
+    ctx.lineTo(w + 8, h);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  const s = Math.min(w / 150, h / 218);
+  ctx.translate(w * 0.52, slope(w * 0.52) - 8 * s + Math.sin(t * 2) * 3 * s);
+  ctx.scale(s, s);
+  ctx.rotate(Math.sin(t * 2 + 1) * 0.05);
+  drawRider(ctx, { air: 0.8, t });
+}
+
+function jams(ctx, w, h, t) {
+  ctx.fillStyle = '#4a1530';
+  ctx.fillRect(0, 0, w, h);
+  // Seventies stripes arching around the court.
+  const cx = w / 2;
+  const r = Math.min(w * 0.62, h * 0.62);
+  const top = h * 0.36 + r * 0.5;
+  ['#d8412f', '#ff8a3c', '#ffd23f', '#fff3d9', '#eab067'].forEach((color, i) => {
+    const q = r - i * r * 0.09;
+    ctx.beginPath();
+    ctx.arc(cx, top, q, Math.PI, 0);
+    ctx.lineTo(cx + q, h);
+    ctx.lineTo(cx - q, h);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+  const s = Math.min(w / 150, h / 222);
+  ctx.translate(cx, h - 40 * s);
+  ctx.scale(s, s);
+  ctx.save();
+  ctx.scale(1.25, 1.25);
+  drawHead(ctx, { mood: 'happy', look: Math.sin(t * 1.4) });
+  ctx.restore();
+  // White mittens over the bottom edge, and a ball bouncing past.
+  ctx.lineWidth = 3.4;
+  ctx.strokeStyle = COAT.ink;
+  for (const x of [-46, 46]) {
+    ctx.beginPath();
+    ctx.ellipse(x, 38, 17, 13, 0, 0, Math.PI * 2);
+    ctx.fillStyle = COAT.white;
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.translate(Math.sin(t * 1.4) * 34, -92 - Math.abs(Math.sin(t * 2.8)) * 12);
+  ctx.rotate(t * 1.5);
+  ctx.beginPath();
+  ctx.arc(0, 0, 15, 0, Math.PI * 2);
+  ctx.fillStyle = '#f47b20';
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-15, 0);
+  ctx.lineTo(15, 0);
+  ctx.moveTo(0, -15);
+  ctx.lineTo(0, 15);
+  for (const m of [-1, 1]) {
+    ctx.moveTo(m * 10, -11);
+    ctx.quadraticCurveTo(m * 3, 0, m * 10, 11);
+  }
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function plain(ctx, w, h, t, game) {
+  ctx.fillStyle = game.color;
+  ctx.fillRect(0, 0, w, h);
+  const s = Math.min(w / 110, h / 150);
+  ctx.translate(w / 2, h - 42 * s);
+  ctx.scale(s, s);
+  drawHead(ctx, { look: Math.sin(t) });
+}
+
+const COVERS = { 'scout-shreds': shreds, 'scout-jams': jams };
+
+export function drawCover(ctx, w, h, t, game) {
+  ctx.save();
+  (COVERS[game.id] || plain)(ctx, w, h, t, game);
+  ctx.restore();
+}
