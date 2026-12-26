@@ -9,6 +9,7 @@ Small phone games starring Scout the cat. Plain HTML, CSS and JavaScript with no
 - `games/scout-jams/`: the basketball pinball game, off the landing page but still playable at its own address (`table.js` layout, `sim.js` physics and rules, `trivia.js` questions, `render.js` drawing, `dmd.js` scoreboard, `sfx.js` sounds, `main.js` screens and input)
 - `games/splat-cat/`: the paint pinball game (`tables.js` the twelve tables, `sim.js` physics and rules, `paint.js` splats, `render.js` drawing, `sfx.js` sounds, `main.js` screens and input)
 - `games/upsies/`: the hoop-to-hoop shooting game (`sim.js` physics, rules and hoop placing, `render.js` drawing, `poster.js` title picture, `sfx.js` sounds, `main.js` screens and input)
+- `games/meow-mba/`: the 3D basketball shooting game (`sim.js` physics, rules and the tour of the court, `render.js` camera and drawing, `player.js` Scout in a jersey, `poster.js` title picture, `sfx.js` sounds, `main.js` screens and swipes)
 - `shared/`: cartoon Scout, scenery, sounds, saved scores and fonts for every game to reuse
 
 ## Run it
@@ -48,5 +49,11 @@ Gravity, bounce, flipper speed and drying time are in `TUNE` at the top of `game
 Pull back the net and let go to send Scout up to the next hoop. A basket is 1 point, with 1 more for a clean shot and 1 more off a wall. Three clean shots in a row start Mamba Mode: double points, a longer aiming line and one forgiven miss, until a shot touches the rim. Otherwise a miss ends the run. The art, hoops, setting and sounds are our own.
 
 Shot power, bounce and the height at which tilted hoops, sliding hoops and awnings appear are in `TUNE` at the top of `games/upsies/sim.js`.
+
+## Tune Meow-mba Mentality
+
+Swipe up at the hoop: the length of the swipe is the power and its slant is the aim. Letting go in the gold band is good enough to score. Free throws are 1 point, baskets inside the arc 2 and outside it 3. Three clean shots in a row start Mamba Mode, which doubles points and gives a heart back, until a shot touches the rim or board. Three misses end the run. Forty baskets finish the tour from the free throw line to full court, and after that Scout shoots threes from anywhere. The court, art and sounds are our own.
+
+How forgiving a swipe is, gravity and bounce are in `TUNE` at the top of `games/meow-mba/sim.js`, and the shooting spots are in `SPOTS` below it.
 
 Fonts are Bowlby One and Figtree, used under the SIL Open Font License (see `shared/fonts/`).
