@@ -5,20 +5,16 @@ export const W = 400;
 export const MIN_H = 640;
 const BASE_H = 680; // the height the numbers below are written for
 export const MAX_H = 820;
-export const BALL = 10;
+export const BALL = 12;
 export const MID = 200;
-export const FLIP = { length: 66, r: 10, rest: 0.5, up: -0.5 };
+export const FLIP = { length: 66, r: 11, rest: 0.5, up: -0.5 };
 
-// The five main shots, left to right, spell SHOOT. `need` is how fast the ball must be climbing to make it.
+// The three shots, left to right, spell JAM. `need` is how fast the ball must be climbing to make one.
 export const SHOTS = [
-  { id: 'orbit', name: 'LEFT ORBIT', x0: 6, x1: 49, need: 90 },
-  { id: 'left', name: 'LEFT RAMP', x0: 98, x1: 144, need: 330 },
-  { id: 'center', name: 'CENTER RAMP', x0: 160, x1: 206, need: 330 },
-  { id: 'right', name: 'RIGHT RAMP', x0: 264, x1: 310, need: 330 },
-  { id: 'lane', name: 'RIGHT LANE', x0: 351, x1: 394, need: 90 },
+  { id: 'left', name: 'LEFT RAMP', x0: 40, x1: 122, need: 300 },
+  { id: 'center', name: 'CENTER RAMP', x0: 167, x1: 233, need: 300 },
+  { id: 'right', name: 'RIGHT RAMP', x0: 278, x1: 360, need: 300 },
 ];
-export const SNACK = { x0: 56, x1: 91, need: 40 };
-const GAP = [214, 254]; // the open lane up to the bumpers
 
 const flipX = (x) => 2 * MID - x;
 const seg = (x0, y0, x1, y1, r = 0, extra) => ({ x0, y0, x1, y1, r, ...extra });
@@ -57,31 +53,26 @@ export function makeTable(height = BASE_H) {
   const back = Y(300);
   const line = Y(340);
 
-  const mouths = [SHOTS[0], SNACK, SHOTS[1], SHOTS[2], { x0: GAP[0], x1: GAP[1], open: true }, SHOTS[3], SHOTS[4]];
-  const walls = [seg(6, back, 6, H + 60), seg(394, back, 394, H + 60)];
-  const blocks = [];
-  mouths.forEach((m, i) => {
-    if (!m.open) walls.push(seg(m.x0, back, m.x1, back));
-    const next = mouths[i + 1];
-    if (!next) return;
-    blocks.push([m.x1, next.x0]);
-    walls.push(seg(m.x1, back, m.x1, front), seg(m.x1, front, next.x0, front), seg(next.x0, front, next.x0, back));
-  });
+  // Three ramp mouths with solid blocks between and beside them.
+  const walls = [seg(6, front, 6, H + 60), seg(394, front, 394, H + 60)];
+  const blocks = [6, ...SHOTS.map((s) => s.x1)].map((x, i) => [x, SHOTS[i]?.x0 ?? 394]);
+  for (const s of SHOTS) walls.push(seg(s.x0, back, s.x0, front), seg(s.x1, back, s.x1, front), seg(s.x0, back, s.x1, back));
+  for (const [x0, x1] of blocks) walls.push(seg(x0, front, x1, front));
 
-  // The bumper box behind the ramps. Its floor tips the ball out through the gap.
-  const box = { x0: 108, x1: 348, top: Y(180), side: Y(264), floor: back };
+  // The bumper box behind the ramps. Its floor tips the ball into a chute that spills it onto the court.
+  const box = { x0: 40, x1: 360, top: Y(156), side: Y(250), floor: Y(286) };
   walls.push(
     seg(box.x0, box.top, box.x1, box.top),
     seg(box.x0, box.top, box.x0, box.side),
     seg(box.x1, box.top, box.x1, box.side),
-    seg(box.x0, box.side, GAP[0], box.floor),
-    seg(box.x1, box.side, GAP[1], box.floor),
+    seg(box.x0, box.side, MID, box.floor),
+    seg(box.x1, box.side, MID, box.floor),
   );
 
   const low = (y) => y + D;
   const both = (x0, y0, x1, y1, r) => [seg(x0, low(y0), x1, low(y1), r), seg(flipX(x0), low(y0), flipX(x1), low(y1), r)];
   const rails = [...both(36, 462, 36, 508, 3), ...both(36, 508, 110, 548, 3)];
-  const slings = [[[68, 440], [68, 488], [112, 512]], [[332, 440], [332, 488], [288, 512]]]
+  const slings = [[[73, 440], [73, 488], [114, 511]], [[327, 440], [327, 488], [286, 511]]]
     .map((s) => s.map(([x, y]) => [x, low(y)]));
   walls.push(...rails, ...slings.flatMap(([a, b, c], side) => [
     seg(...a, ...b, 4), seg(...b, ...c, 4), seg(...a, ...c, 4, { sling: side }),
@@ -91,33 +82,32 @@ export function makeTable(height = BASE_H) {
     w.bottom = Math.max(w.y0, w.y1) + 20;
   }
 
-  const hoop = { x: MID, y: Y(80), half: 24 };
-  const saucers = [[78, 120], [148, 150], [252, 150], [322, 120]].map(([x, y]) => ({ x, y: Y(y) }));
+  const hoop = { x: MID, y: Y(84), half: 32 };
+  const saucers = [[58, 102], [128, 128], [272, 128], [342, 102]].map(([x, y]) => ({ x, y: Y(y) }));
   const at = (x, y) => [x, Y(y)];
-  const intoHoop = [at(196, 40), at(200, 30), [hoop.x, hoop.y]];
+  // Every path on the left has a twin on the right.
+  const pair = (name, points, more) => ({
+    [`left${name}`]: curve(points, more),
+    [`right${name}`]: curve(points.map(([x, y]) => [flipX(x), y]), more),
+  });
   const paths = {
-    // Around the back of the table and down to the right inlane.
-    loop: curve([at(25, 340), at(25, 120), at(66, 36), at(200, 14), at(334, 36), at(375, 120), at(375, 330), at(352, 420), at(352, 476)]),
-    toLeftPaint: curve([at(25, 340), at(25, 140), [saucers[0].x, saucers[0].y]]),
-    toRightPaint: curve([at(375, 340), at(375, 140), [saucers[3].x, saucers[3].y]]),
-    toBumpers: curve([at(375, 340), at(375, 200), at(350, 160), at(318, 200)]),
-    leftWire: curve([at(121, 340), at(121, 292), at(84, 262), at(48, 300), at(48, 400), at(50, 476)]),
-    rightWire: curve([at(287, 340), at(287, 292), at(322, 262), at(352, 300), at(352, 400), at(350, 476)]),
-    leftHoop: curve([at(121, 340), at(124, 220), at(160, 80), ...intoHoop.slice(1)], { air: true, speed: 560 }),
-    centerHoop: curve([at(183, 340), at(183, 220), at(190, 90), ...intoHoop.slice(1)], { air: true, speed: 560 }),
-    net: curve([[hoop.x, hoop.y], at(200, 118), at(206, 150), at(222, 196)], { speed: 300 }),
-    tipOff: curve([[MID, H - 70], [286, H * 0.6], at(330, 220), at(312, 130), at(290, 196)], { air: true, speed: 760 }),
+    ...pair('Wire', [at(81, 340), at(81, 298), at(62, 272), at(32, 282), at(23, 310), at(23, 400), at(50, 476)]),
+    ...pair('Chute', [at(MID, 288), at(140, 288), at(70, 272), at(32, 282), at(23, 310), at(23, 335), [34, Math.max(front + 24, low(372))]], { speed: 480 }),
+    ...pair('Hoop', [at(81, 340), at(84, 220), at(140, 60), at(MID, 28), [hoop.x, hoop.y]], { air: true, speed: 560 }),
+    ...pair('Paint', [at(81, 340), at(70, 220), [saucers[0].x, saucers[0].y]], { air: true }),
+    centerHoop: curve([at(MID, 340), at(MID, 180), at(MID, 24), [hoop.x, hoop.y]], { air: true, speed: 560 }),
+    net: curve([[hoop.x, hoop.y], at(MID, 130), at(MID, 182)], { speed: 300 }),
+    tipOff: curve([[MID, H - 70], [286, H * 0.6], at(330, 220), at(300, 130), at(250, 182)], { air: true, speed: 760 }),
     inbound: curve([[21, H - 130], [21, H - 270], [40, H - 290], [50, H - 250], [50, H - 204]], { speed: 420 }),
     lastChance: curve([[379, H - 130], [379, H - 270], [360, H - 290], [350, H - 250], [350, H - 204]], { speed: 420 }),
   };
 
   return {
-    H, D, Y, front, back, line, walls, blocks, mouths, box, rails, slings, hoop, saucers, paths,
-    snack: { x: (SNACK.x0 + SNACK.x1) / 2, y: Y(322) },
-    bumpers: [[164, 224], [292, 224], [228, 241]].map(([x, y]) => ({ x, y: Y(y), r: 18 })),
+    H, D, Y, front, back, line, walls, blocks, box, rails, slings, hoop, saucers, paths,
+    bumpers: [[104, 211], [296, 211], [MID, 230]].map(([x, y]) => ({ x, y: Y(y), r: 22 })),
     flippers: [-1, 1].map((side) => ({ side, x: MID + side * 84, y: low(560) })),
-    // Three targets between the ramps spell 3PT. Two on the right wall light the inbounds pass.
-    threes: [152, 259, 330].map((x, i) => ({ x, y: front, half: [8, 5, 18][i] })),
+    // Two targets between the ramps light threes. Two on the right wall light the inbounds pass.
+    threes: [144, 256].map((x) => ({ x, y: front, half: 18 })),
     passes: [[394, 392], [394, 428]].map(([x, y]) => ({ x, y: low(y), half: 14 })),
     inlane: low(494),
     outlane: low(530),

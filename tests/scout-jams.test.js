@@ -45,7 +45,7 @@ for (const [name, height, seeds] of [['short', MIN_H, [1, 10]], ['tall', MAX_H, 
         for (const b of g.balls) assert.ok(b.x > 5 && b.x < W - 5 && b.y > -60, `seed ${seed}: ball at ${b.x},${b.y}`);
       }
     }
-    for (const type of ['shot0', 'shot1', 'shot2', 'shot3', 'shot4', 'snackIn', 'threes', 'paint', 'multi']) {
+    for (const type of ['shot0', 'shot1', 'shot2', 'letter', 'mode', 'threes', 'paint', 'multi']) {
       assert.ok(seen.has(type), `nobody ever reached ${type}`);
     }
   });
@@ -53,32 +53,43 @@ for (const [name, height, seeds] of [['short', MIN_H, [1, 10]], ['tall', MAX_H, 
 
 test('the center ramp is a free throw on its own, a combo is worth 2 and a lit ramp 3', () => {
   const g = playing();
-  hitShot(g, 2);
+  hitShot(g, 1);
   until(g, saw('score'));
   assert.equal(g.score, 1);
-  for (const [from, to] of [[4, 2], [3, 1], [0, 2], [3, 2]]) {
+  for (const [from, to] of [[0, 2], [0, 1], [2, 1]]) {
     const before = g.score;
     g.combo = null;
-    g.shoot.fill(false);
+    g.jam.fill(false);
     hitShot(g, from);
-    step(g, DT);
+    until(g, saw('shot'));
     hitShot(g, to);
     until(g, saw('score'));
     assert.equal(g.score - before, 2, `${SHOTS[from].name} then ${SHOTS[to].name}`);
   }
+  Object.assign(g, { combo: { from: 'tip', t: 5 } });
+  hitShot(g, 1);
+  until(g, saw('score'));
   assert.ok(g.combos.every(Boolean));
   assert.equal(g.extra, 1);
   Object.assign(g, { threes: 10, combo: null });
-  assert.deepEqual([worth(g, 1).points, worth(g, 2).points, worth(g, 3).points], [3, 3, 0]);
+  assert.deepEqual([worth(g, 0).points, worth(g, 1).points, worth(g, 2).points], [3, 1, 3]);
 });
 
-test('spelling SHOOT starts a two-ball multiball that ends when one ball is left', () => {
+test('spelling JAM opens the snack bar, then a two-ball multiball that ends when one ball is left', () => {
   const g = playing();
-  for (let k = 0; k < 5; k++) {
-    hitShot(g, k);
-    step(g, DT);
-  }
-  assert.equal(g.multi, 'shoot');
+  const spell = () => {
+    for (let k = 0; k < 3; k++) {
+      g.combo = null;
+      hitShot(g, k);
+      until(g, saw('shot'));
+    }
+  };
+  spell();
+  until(g, () => g.mini?.kind === 'pizza');
+  assert.ok(g.jobs.snack && g.balls[0].held);
+  until(g, () => !g.mini);
+  spell();
+  until(g, () => g.multi === 'shoot');
   until(g, () => g.balls.length === 2);
   g.saver = 0;
   Object.assign(g.balls[0], { on: null, x: MID, y: g.table.H, vy: 300 });
@@ -114,7 +125,7 @@ test('bumper hits start Power Hoops, and its lit shot is worth 3', () => {
   assert.equal(popsNeeded(g), 0);
   step(g, DT);
   assert.equal(g.mode.kind, 'hoops');
-  assert.equal(worth(g, 2).points, 3);
+  assert.equal(worth(g, 1).points, 3);
   place(g, { x: MID, y: 0, held: true });
   until(g, saw('modeOver'), TUNE.hoopsTime + 1);
   assert.ok(g.jobs.hoops);
@@ -122,7 +133,10 @@ test('bumper hits start Power Hoops, and its lit shot is worth 3', () => {
 
 test('the snack bar serves pizza, hot dog, trivia and catnip soda in turn', () => {
   const g = playing();
-  const visit = () => place(g, { x: g.table.snack.x, y: g.table.line + 3, vy: -200 });
+  const visit = () => {
+    Object.assign(g, { jam: [true, true, true], jams: 0, combo: null, threes: 0, paintLit: [0, 0] });
+    hitShot(g, 0);
+  };
   visit();
   until(g, () => g.mini?.kind === 'pizza' && Math.abs(pizzaAim(g.mini)) < 0.1 && g.mini.t > 0.2);
   shoot(g);
@@ -141,12 +155,12 @@ test('the snack bar serves pizza, hot dog, trivia and catnip soda in turn', () =
   until(g, () => !g.mini);
   visit();
   until(g, saw('mode'));
-  assert.deepEqual([g.mode.kind, worth(g, 3).points], ['soda', 3]);
+  assert.deepEqual([g.mode.kind, worth(g, 2).points], ['soda', 3]);
 });
 
 test('all five jobs start Mamba Mode, which doubles points and pays a ring for winning', () => {
   const g = playing({ jobs: { goals: [false, true, true], combos: 2, multi: true, hoops: true, snack: true } });
-  hitShot(g, 2);
+  hitShot(g, 1);
   until(g, saw('mamba'));
   assert.ok(jobsDone(g).every(Boolean));
   assert.equal(worth(g, 0).points, 2);

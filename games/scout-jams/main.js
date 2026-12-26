@@ -163,7 +163,7 @@ function react(e) {
       break;
     case 'threes':
       play('mode');
-      say('THREES ARE LIT', 'LEFT + CENTER RAMPS', 1.6, 2);
+      say('THREES ARE LIT', 'BOTH SIDE RAMPS', 1.6, 2);
       break;
     case 'inboundLit':
       play('bonus');
@@ -175,7 +175,7 @@ function react(e) {
       break;
     case 'paintLit':
       play('letter', 0);
-      say('PAINT IS LIT', e.side ? 'SHOOT THE RIGHT LANE' : 'SHOOT THE LEFT ORBIT', 1.3, 1);
+      say('PAINT IS LIT', e.side ? 'SHOOT THE RIGHT RAMP' : 'SHOOT THE LEFT RAMP', 1.3, 1);
       break;
     case 'paint':
       play('mode');
@@ -204,9 +204,6 @@ function react(e) {
       say(e.label, `+${e.points}`, 1.1, 2);
       break;
     }
-    case 'snackIn':
-      play('target', 3);
-      break;
     case 'mode':
       play('mode');
       shout(e.name, 27);
@@ -287,18 +284,16 @@ function status(g) {
   if (g.mini) return [g.mini.kind === 'pizza' ? 'PIZZA' : 'TRIVIA', `${secs(Math.max(0, g.mini.left))}`];
   if (g.mode) {
     const name = { hoops: HOOPS[g.mode.round], hotdog: 'HOT DOG', soda: 'CATNIP SODA' }[g.mode.kind];
-    const goal = { hotdog: 'ANY SHOT', soda: 'SIDE RAMPS' }[g.mode.kind] || (g.mode.lit === 1 ? 'LEFT RAMP' : 'CENTER RAMP');
+    const goal = { hotdog: 'ANY SHOT', soda: 'SIDE RAMPS' }[g.mode.kind] || (g.mode.lit === 0 ? 'LEFT RAMP' : 'CENTER RAMP');
     return [name, `${goal} ${secs(Math.max(0, g.mode.t))}`];
   }
   if (g.multi) return [MULTI[g.multi] || 'MULTIBALL', 'HIT THE LIT SHOTS'];
   const q = `QUARTER ${g.quarter}`;
-  if (paintReady(g, 0)) return [q, 'PAINT: LEFT ORBIT'];
-  if (paintReady(g, 4)) return [q, 'PAINT: RIGHT LANE'];
-  const left = worth(g, 1);
-  const center = worth(g, 2);
-  if (left.points > 1 && center.points <= 1) return [q, `${left.label}: LEFT`];
-  if (center.points > 1 && center.points < 3) return [q, `${center.label}: CENTER`];
-  if (g.threes > 0) return [q, `RAMPS = 3   ${secs(g.threes)}`];
+  if (paintReady(g, 0)) return [q, 'PAINT: LEFT RAMP'];
+  if (paintReady(g, 2)) return [q, 'PAINT: RIGHT RAMP'];
+  if (g.threes > 0) return [q, `SIDE RAMPS = 3   ${secs(g.threes)}`];
+  const center = worth(g, 1);
+  if (center.points > 1) return [q, `${center.label}: CENTER`];
   return [q, `POWER HOOPS IN ${popsNeeded(g)}`];
 }
 

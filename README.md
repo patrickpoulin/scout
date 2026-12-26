@@ -31,7 +31,7 @@ Speed, momentum, gravity, leap height, flips and the vacuum chase are in `TUNE` 
 
 ## Tune Scout Jams
 
-The rules follow the 1997 pinball machine NBA Fastbreak: five main shots, two-shot combos, In the Paint, Power Hoops, a snack bar of side games, multiballs, and a timed final (Mamba Mode) once all five jobs are done. All art and names are our own.
+The rules follow the 1997 pinball machine NBA Fastbreak: two-shot combos, In the Paint, Power Hoops, a snack bar of side games, multiballs, and a timed final (Mamba Mode) once all five jobs are done. To suit a phone there are three wide shots in place of the real machine's seven, and hitting all three (J-A-M) opens the snack bar or a multiball. All art and names are our own.
 
 Flipper speed, ball save and every timer are in `TUNE` at the top of `games/scout-jams/sim.js`. The layout is in `table.js`, and stretches between 640 and 820 units tall to fill the screen.
 
