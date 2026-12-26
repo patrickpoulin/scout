@@ -1,5 +1,5 @@
 // Draws the alley, the hoops and Scout. The camera only climbs.
-import { COAT, drawHead } from '../../shared/scout.js';
+import { COAT, drawCurl, drawHead } from '../../shared/scout.js';
 import { hash } from '../../shared/scenery.js';
 import { TUNE, W, ends, preview } from './sim.js';
 
@@ -298,56 +298,6 @@ function awning(c, a) {
 }
 
 // --- Scout -------------------------------------------------------------------
-
-// Curled into a ball: striped back, white tummy, ringed tail wrapped round, face tucked in.
-export function drawCurl(c, r, mood) {
-  c.save();
-  c.scale(r / 30, r / 30);
-  c.lineCap = 'round';
-  c.beginPath();
-  c.arc(0, 0, 30, 0, TAU);
-  c.fillStyle = COAT.brown;
-  c.fill();
-  c.save();
-  c.clip();
-  c.fillStyle = COAT.orange;
-  c.beginPath();
-  c.ellipse(-20, 10, 14, 12, 0.6, 0, TAU);
-  c.fill();
-  c.strokeStyle = COAT.dark;
-  c.lineWidth = 4.5;
-  for (const a of [-2.7, -2.25, -1.8, -1.35, -0.9]) {
-    c.beginPath();
-    c.moveTo(Math.cos(a) * 34, Math.sin(a) * 34);
-    c.lineTo(Math.cos(a) * 19, Math.sin(a) * 19);
-    c.stroke();
-  }
-  c.restore();
-  c.beginPath();
-  c.arc(0, 0, 30, 0, TAU);
-  c.lineWidth = 3.4;
-  c.strokeStyle = COAT.ink;
-  c.stroke();
-  c.save();
-  c.translate(3, 1);
-  c.scale(0.74, 0.74);
-  drawHead(c, { mood });
-  c.restore();
-  const tail = (from, to, w, color) => {
-    c.beginPath();
-    c.arc(0, 0, 27, from, to);
-    c.lineWidth = w;
-    c.strokeStyle = color;
-    c.stroke();
-  };
-  tail(0.35, 2.7, 15, COAT.ink);
-  tail(0.35, 2.7, 9.5, COAT.brown);
-  c.lineCap = 'butt';
-  for (const a of [0.75, 1.2, 1.65, 2.1]) tail(a, a + 0.2, 9.5, COAT.dark);
-  c.lineCap = 'round';
-  tail(0.35, 0.42, 9.5, COAT.dark);
-  c.restore();
-}
 
 function sitting(c, v, g, [ex, ey]) {
   // Head over the rim, ducking into the net as it is pulled.

@@ -10,6 +10,8 @@ Small phone games starring Scout the cat. Plain HTML, CSS and JavaScript with no
 - `games/splat-cat/`: the paint pinball game (`tables.js` the twelve tables, `sim.js` physics and rules, `paint.js` splats, `render.js` drawing, `sfx.js` sounds, `main.js` screens and input)
 - `games/upsies/`: the hoop-to-hoop shooting game (`sim.js` physics, rules and hoop placing, `render.js` drawing, `poster.js` title picture, `sfx.js` sounds, `main.js` screens and input)
 - `games/meow-mba/`: the 3D basketball shooting game (`sim.js` physics, rules and the tour of the court, `render.js` camera and drawing, `player.js` Scout in a jersey, `poster.js` title picture, `sfx.js` sounds, `main.js` screens and swipes)
+- `games/lap-attack/`: the maze game (`maze.js` building, running and solving mazes, `levels.js` the thirty levels, `sim.js` rules, `naomi.js` Naomi and the armchair, `render.js` drawing, `poster.js` title picture, `sfx.js` sounds, `main.js` screens and swipes)
+- `tools/`: scripts for making levels, not used by the site
 - `shared/`: cartoon Scout, scenery, sounds, saved scores and fonts for every game to reuse
 
 ## Run it
@@ -55,5 +57,15 @@ Shot power, bounce and the height at which tilted hoops, sliding hoops and awnin
 Swipe up at the hoop: the length of the swipe is the power and its slant is the aim. Letting go in the gold band is good enough to score. Free throws are 1 point, baskets inside the arc 2 and outside it 3. Three clean shots in a row start Mamba Mode, which doubles points and gives a heart back, until a shot touches the rim or board. Three misses end the run. Forty baskets finish the tour from the free throw line to full court, and after that Scout shoots threes from anywhere. The court, art and sounds are our own.
 
 How forgiving a swipe is, gravity and bounce are in `TUNE` at the top of `games/meow-mba/sim.js`, and the shooting spots are in `SPOTS` below it.
+
+## Tune Lap Attack
+
+Swipe Scout through a maze to Naomi's lap. There are six rows of five levels, each row with its own twist: plain halls, waxed floors that slide, lights that go out, vacuums on patrol, spray bottles on a timer, and a clock. Level 1 teaches the game. Finishing it opens the first level of every row. The mazes, art and sounds are our own.
+
+Each level in `games/lap-attack/levels.js` is a recipe with a seed, which always builds the same maze. To change one, edit its recipe in `tools/pick-lap-attack.js`, run it for that level and paste in the line it prints:
+
+    node tools/pick-lap-attack.js 2000 16
+
+The script only offers mazes that can be finished with room to react, and `npm test` checks all thirty. Scout's speed is `SPEED` in `maze.js`. The hint and the lights are in `TUNE` in `sim.js`.
 
 Fonts are Bowlby One and Figtree, used under the SIL Open Font License (see `shared/fonts/`).

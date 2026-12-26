@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lap Attack</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Thirty mazes starring Scout the cat. Swipe through the house to reach Naomi's lap.">
+<meta name="theme-color" content="#2c8f83">
+<meta property="og:title" content="Lap Attack">
+<meta property="og:description" content="Thirty mazes starring Scout the cat.">
+<link rel="icon" href="../../shared/icon-192.png">
+<link rel="apple-touch-icon" href="../../shared/icon-192.png">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="play" hidden>
+  <canvas id="game" tabindex="0" aria-label="A maze with Scout at the bottom and Naomi at the top. Swipe or use the arrow keys to run."></canvas>
+  <div class="left"><button id="pause" class="round" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><span id="number"></span></div>
+  <div class="right"><span id="clock"></span><button id="hint" class="round" type="button" aria-label="Show the next few turns. Costs five seconds."><svg viewBox="0 0 24 24"><path d="M9 17c0-3-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5-3 8zM10 21h4"/></svg></button></div>
+  <p id="note" hidden></p>
+</div>
+<div id="live" aria-live="polite"></div>
+
+<section id="start" class="screen">
+  <h1>Lap Attack</h1>
+  <canvas id="logo" aria-hidden="true"></canvas>
+  <div id="levels" aria-label="Choose a level"></div>
+  <button id="go" class="btn" type="button"></button>
+  <nav><a class="link" href="../../index.html">All Scout games</a><button class="round mute" type="button"></button></nav>
+</section>
+
+<section id="intro" class="screen dim" hidden>
+  <h2 id="introName"></h2>
+  <p id="introTip"></p>
+  <button id="ready" class="btn" type="button">Got it</button>
+</section>
+
+<section id="paused" class="screen dim" hidden>
+  <h2>Cat nap</h2>
+  <button id="resume" class="btn" type="button">Keep going</button>
+  <button id="restart" class="btn plain" type="button">Start over</button>
+  <button class="btn plain toLevels" type="button">Levels</button>
+  <button class="round mute" type="button"></button>
+</section>
+
+<section id="over" class="screen" hidden>
+  <div class="card">
+    <h2 id="verdict"></h2>
+    <p id="time"></p>
+    <div class="row">
+      <button id="again" class="btn plain" type="button">Again</button>
+      <button id="next" class="btn" type="button">Next</button>
+    </div>
+    <button class="link toLevels" type="button">Levels</button>
+  </div>
+</section>
+<noscript>Lap Attack needs JavaScript to run.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
